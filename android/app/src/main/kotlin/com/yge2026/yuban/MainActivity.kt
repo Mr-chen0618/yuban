@@ -1,4 +1,4 @@
-package com.example.flutteriosyoubanliao2
+package com.yge2026.yuban
 
 import io.flutter.embedding.android.FlutterActivity
 

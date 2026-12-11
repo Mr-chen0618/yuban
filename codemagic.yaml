@@ -15,7 +15,7 @@ workflows:
       cocoapods: default
       ios_signing:
         distribution_type: ad_hoc
-        bundle_identifier: com.example.flutteriosyoubanliao2
+        bundle_identifier: com.yge2026.yuban
     scripts: &build_ios
       - name: Install dependencies
         script: |
@@ -53,7 +53,7 @@ workflows:
       cocoapods: default
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: com.example.flutteriosyoubanliao2
+        bundle_identifier: com.yge2026.yuban
     scripts: *build_ios
     artifacts: *ios_artifacts
     publishing:
