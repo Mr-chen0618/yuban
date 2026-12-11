@@ -1,0 +1,17 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - .dart_tool/**
+    # 内置第三方 Dart 包拥有独立的分析和测试配置。
+    - packages/**
+
+linter:
+  rules:
+    prefer_const_constructors: true
+    prefer_const_literals_to_create_immutables: true
+    avoid_print: true
+    unnecessary_this: true
+    sort_child_properties_last: true
+    use_build_context_synchronously: true

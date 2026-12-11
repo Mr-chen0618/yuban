@@ -1,0 +1,212 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_ios_youbanliao2/app/di/community_provider.dart';
+import 'package:flutter_ios_youbanliao2/app/navigation/entity_routes.dart';
+import 'package:flutter_ios_youbanliao2/app/navigation/open_page.dart';
+import 'package:flutter_ios_youbanliao2/app/presentation/perform_action.dart';
+import 'package:flutter_ios_youbanliao2/app/theme/community_colors.dart';
+import 'package:flutter_ios_youbanliao2/features/content/data/enum/entry_kind.dart';
+import 'package:flutter_ios_youbanliao2/features/content/data/model/entry_model.dart';
+import 'package:flutter_ios_youbanliao2/features/content/presentation/pages/entry_editor_page.dart';
+import 'package:flutter_ios_youbanliao2/features/profile/data/model/profile_model.dart';
+import 'package:flutter_ios_youbanliao2/features/profile/presentation/widgets/avatar_widget.dart';
+import 'package:flutter_ios_youbanliao2/features/social/data/enum/reaction.dart';
+import 'package:flutter_ios_youbanliao2/shared/widgets/feedback/empty_content_widget.dart';
+import 'package:flutter_ios_youbanliao2/shared/widgets/images/local_art_widget.dart';
+import 'package:flutter_ios_youbanliao2/features/message/presentation/pages/notification_page.dart';
+import 'package:flutter_ios_youbanliao2/shared/widgets/images/design_icon_widget.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../widgets/recommended_person_widget.dart';
+
+/// 展示推荐、广场和关注内容。
+class DiscoverView extends ConsumerStatefulWidget {
+  const DiscoverView({super.key});
+  @override
+  ConsumerState<DiscoverView> createState() => _DiscoverViewState();
+}
+
+/// 保留发现页面的当前筛选项。
+class _DiscoverViewState extends ConsumerState<DiscoverView> {
+  int _selection = 0;
+
+  // 发现筛选与推荐内容。
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(communityProvider).value!;
+    final entries = state.entries
+        .where(
+          (item) =>
+              item.kind == EntryKind.post &&
+              state.canSee(item) &&
+              (_selection != 2 || state.has(Reaction.follow, item.owner)),
+        )
+        .toList();
+    final people = state.profiles
+        .where(
+          (profile) =>
+              profile.id != state.currentId &&
+              profile.online &&
+              !state.has(Reaction.block, profile.id),
+        )
+        .toList();
+    final isFeatured = _selection == 0;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // 推荐使用全幅背景，广场与关注采用原稿两列瀑布卡片。
+        if (isFeatured)
+          if (people.isEmpty)
+            const Empty('暂无搭子推荐')
+          else
+            PageView.builder(
+              itemCount: people.length,
+              itemBuilder: (context, index) {
+                final person = people[index];
+                final followed = state.has(Reaction.follow, person.id);
+                return RecommendedPerson(
+                  key: ValueKey(person.id),
+                  person: person,
+                  cover: person.id == 'breeze'
+                      ? 'discover_recommendation_cover.png'
+                      : person.photo,
+                  followed: followed,
+                  onLike: () => perform(
+                    ref,
+                    (repo) =>
+                        repo.setReaction(Reaction.follow, person.id, !followed),
+                  ),
+                  onOpen: () => openPerson(context, person.id),
+                );
+              },
+            )
+        else
+          Padding(
+            padding: const EdgeInsets.only(top: 52),
+            child: entries.isEmpty
+                ? const Empty('暂无动态')
+                : GridView.builder(
+                    padding: const EdgeInsets.fromLTRB(12, 2, 12, 12),
+                    gridDelegate:
+                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 238,
+                          mainAxisExtent: 243,
+                          mainAxisSpacing: 8,
+                          crossAxisSpacing: 8,
+                        ),
+                    itemCount: entries.length,
+                    itemBuilder: (context, index) => _buildPost(
+                      context,
+                      entries[index],
+                      state.profile(entries[index].owner),
+                    ),
+                  ),
+          ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: _buildToolbar(context, isFeatured),
+        ),
+      ],
+    );
+  }
+
+  /// 平铺标签及原稿通知入口，继续提供发布动态操作。
+  Widget _buildToolbar(BuildContext context, bool isFeatured) => SizedBox(
+    height: 52,
+    child: Row(
+      children: [
+        const SizedBox(width: 16),
+        for (final (index, label) in ['推荐', '广场', '关注'].indexed)
+          InkWell(
+            onTap: () => setState(() => _selection = index),
+            child: Padding(
+              padding: const EdgeInsets.only(right: 10, top: 5),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: isFeatured
+                          ? Colors.white.withValues(
+                              alpha: _selection == index ? 1 : .7,
+                            )
+                          : _selection == index
+                          ? ink
+                          : muted,
+                      fontWeight: _selection == index
+                          ? FontWeight.w700
+                          : FontWeight.w400,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  if (_selection == index)
+                    const DesignIcon('home_tab_indicator', size: 20, height: 5)
+                  else
+                    const SizedBox(height: 5),
+                ],
+              ),
+            ),
+          ),
+        const Spacer(),
+        if (!isFeatured)
+          IconButton(
+            tooltip: '通知',
+            icon: const DesignIcon('discover_notification_icon', size: 24),
+            onPressed: () => openPage(context, const NotificationPage()),
+          ),
+        IconButton(
+          tooltip: '发布动态',
+          onPressed: () => openPage(context, const EntryEditor(EntryKind.post)),
+          icon: Icon(
+            Icons.add_circle_outline,
+            color: isFeatured ? Colors.white : forest,
+          ),
+        ),
+        const SizedBox(width: 3),
+      ],
+    ),
+  );
+
+  /// 原稿的图片、单行动态标题和作者信息按垂直顺序排列。
+  Widget _buildPost(BuildContext context, Entry entry, Profile? author) =>
+      InkWell(
+        onTap: () => openEntry(context, entry.id),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Art(entry.images.firstOrNull ?? ''),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              entry.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 14, color: ink),
+            ),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Avatar(author, size: 15),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    author?.name ?? '用户',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 10, color: muted),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+          ],
+        ),
+      );
+}

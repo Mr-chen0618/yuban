@@ -1,0 +1,29 @@
+name: flutter_ume_kit_console
+description: Show debugPrint kit for flutter_ume.
+version: 1.1.0
+homepage: https://github.com/bytedance/flutter_ume
+publish_to: none
+
+environment:
+  sdk: ">=2.12.0 <4.0.0"
+  flutter: ">=2.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  tuple: ^2.0.0
+  share_plus: ^12.0.1
+  shared_preferences: ^2.0.6
+  flutter_ume:
+    path: ../../../flutter_ume
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  mockito: ^5.0.12
+  flutter_coverage_badge:
+    git:
+      url: https://github.com/smileShirely/flutter_coverage_badge.git
+      ref: 59b7580f406bb712e9d9049c8c99212946e34f65
+
+flutter:

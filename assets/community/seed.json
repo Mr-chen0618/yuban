@@ -1,0 +1,484 @@
+{
+  "version": 2,
+  "profiles": [
+    {
+      "id": "breeze",
+      "name": "晚风寄信",
+      "bio": "周末喜欢逛摄影展和街区小店。带相机的时候会走得慢一点，也喜欢听别人讲看到的细节。",
+      "tags": [
+        "看展",
+        "胶片摄影",
+        "城市散步",
+        "手冲咖啡"
+      ],
+      "photo": "breeze_avatar.png",
+      "city": "深圳 · 福田区",
+      "showcase": {
+        "gallery": [
+          "profile_breeze_exhibit.png",
+          "profile_breeze_park.png",
+          "profile_breeze_food.png"
+        ],
+        "galleryLabels": [
+          "展览随拍",
+          "公园随拍",
+          "探店记录"
+        ],
+        "basics": [
+          "现居 · 深圳福田",
+          "家乡 · 珠海",
+          "职业 · 视觉设计",
+          "语言 · 普通话、粤语",
+          "作息 · 周末偏下午"
+        ],
+        "preferences": [
+          "关系 · 兴趣搭子",
+          "节奏 · 先聊几句再约",
+          "见面 · 公共场馆优先"
+        ],
+        "preferenceNote": "看展可以各自逛一会儿，约个地方碰头分享。第一次见面选交通方便的公共场所。",
+        "availability": "周六下午可约",
+        "ageLabel": "26 岁",
+        "verified": true,
+        "cardImages": {
+          "exhibit": "profile_breeze_activity.png",
+          "post-exhibit": "profile_breeze_post_exhibit.png",
+          "breeze-ride": "profile_breeze_post_ride.png"
+        },
+        "cardTitles": {
+          "post-exhibit": "分享了周末看展和散步的照片"
+        },
+        "cardPlaces": {
+          "post-exhibit": "深圳福田",
+          "breeze-ride": "深圳南山"
+        },
+        "nearbyGallery": [
+          "nearby_breeze_gallery_1.png",
+          "nearby_breeze_gallery_2.png",
+          "nearby_breeze_gallery_3.png"
+        ],
+        "nearbyAvatar": "nearby_breeze.png",
+        "nearbyOrder": 1,
+        "statureLabel": "163cm｜60kg"
+      }
+    },
+    {
+      "id": "moon",
+      "name": "月色失格",
+      "bio": "羽毛球、爬山、美食、探店",
+      "tags": [
+        "羽毛球",
+        "爬山",
+        "美食",
+        "探店"
+      ],
+      "photo": "nearby_moon.png",
+      "showcase": {
+        "nearbyGallery": [
+          "nearby_moon_gallery_1.png",
+          "nearby_moon_gallery_2.png",
+          "nearby_moon_gallery_3.png"
+        ],
+        "nearbyAvatar": "nearby_moon.png",
+        "nearbyOrder": 0,
+        "ageLabel": "26 岁",
+        "verified": true,
+        "statureLabel": "163cm｜60kg",
+        "gallery": [
+          "nearby_moon_gallery_1.png",
+          "nearby_moon_gallery_2.png",
+          "nearby_moon_gallery_3.png"
+        ]
+      }
+    },
+    {
+      "id": "poetry",
+      "name": "半格诗意",
+      "bio": "周末有空，一起喝杯咖啡吧。",
+      "tags": [
+        "美食",
+        "手冲咖啡"
+      ],
+      "photo": "nearby_poetry.png",
+      "showcase": {
+        "nearbyGallery": [
+          "nearby_poetry_gallery_1.png",
+          "nearby_poetry_gallery_2.png",
+          "nearby_poetry_gallery_3.png"
+        ],
+        "nearbyAvatar": "nearby_poetry_avatar.png",
+        "nearbyOrder": 2,
+        "ageLabel": "26 岁",
+        "verified": true,
+        "statureLabel": "163cm｜60kg",
+        "gallery": [
+          "nearby_poetry_gallery_1.png",
+          "nearby_poetry_gallery_2.png",
+          "nearby_poetry_gallery_3.png"
+        ]
+      }
+    },
+    {
+      "id": "hill",
+      "name": "山野赴月",
+      "bio": "想慢慢骑一圈深圳湾",
+      "tags": [
+        "散步",
+        "户外"
+      ],
+      "photo": "nearby_hill.png"
+    },
+    {
+      "id": "local-18800000000",
+      "name": "迟遇",
+      "bio": "有空一起找个展逛逛。",
+      "tags": [
+        "看展",
+        "散步",
+        "羽毛球"
+      ],
+      "photo": "my_avatar.png",
+      "publicId": "285709"
+    },
+    {
+      "id": "mint",
+      "name": "薄荷同学",
+      "photo": "nearby_poetry.png"
+    },
+    {
+      "id": "sunny",
+      "name": "晴天队长",
+      "photo": "nearby_hill.png"
+    },
+    {
+      "id": "designer",
+      "name": "星河设计师",
+      "photo": "nearby_breeze.png"
+    }
+  ],
+  "entries": [
+    {
+      "id": "hike",
+      "owner": "hill",
+      "kind": "activity",
+      "title": "周末爬山，爱好者速来！",
+      "category": "户外",
+      "place": "深圳梧桐山",
+      "time": "2026年12月12日 20:00",
+      "images": [
+        "activity_hike.png"
+      ],
+      "body": "周末一起爬山，在梧桐山集合。"
+    },
+    {
+      "id": "court",
+      "owner": "moon",
+      "kind": "activity",
+      "title": "羽毛球，5级以下的别报名",
+      "category": "运动",
+      "place": "林丹羽毛球馆",
+      "time": "2026年12月12日 20:00",
+      "images": [
+        "activity_badminton.png"
+      ],
+      "body": "带球拍和运动鞋，双打轮换。"
+    },
+    {
+      "id": "summit",
+      "owner": "poetry",
+      "kind": "activity",
+      "title": "一起登上世界之巅",
+      "category": "旅游",
+      "place": "珠穆朗玛峰",
+      "time": "时间待定",
+      "images": [
+        "activity_summit.png"
+      ],
+      "body": "一起商量出行和准备计划。"
+    },
+    {
+      "id": "food",
+      "owner": "poetry",
+      "kind": "activity",
+      "title": "藏在市中心里的烟火气",
+      "category": "美食",
+      "place": "南山｜南油",
+      "time": "2026年12月12日 20:00",
+      "images": [
+        "activity_food.png"
+      ],
+      "body": "一起探店尝尝本地小吃。"
+    },
+    {
+      "id": "walk",
+      "owner": "hill",
+      "kind": "activity",
+      "title": "深圳湾傍晚散步",
+      "category": "户外",
+      "place": "深圳湾公园",
+      "time": "12月7日 17:30",
+      "images": [
+        "activity_walk.png"
+      ],
+      "body": "沿海滨步道慢慢走。",
+      "completed": true
+    },
+    {
+      "id": "exhibit",
+      "owner": "breeze",
+      "kind": "activity",
+      "title": "周六一起去看摄影展",
+      "category": "娱乐",
+      "place": "深圳当代艺术与城市规划馆 · 主入口",
+      "time": "周六 15:00–17:00",
+      "images": [
+        "activity_exhibit_hero.png",
+        "activity_exhibit_gallery_b.png",
+        "activity_exhibit_gallery_b.png"
+      ],
+      "deadline": "周六 12:00",
+      "capacity": 1,
+      "body": "想找一位搭子一起逛城市纪实摄影展。15:00 在主入口碰面，从纪实展区开始，各自慢慢看。"
+    },
+    {
+      "id": "my-court",
+      "owner": "local-18800000000",
+      "kind": "activity",
+      "title": "下班后一起打羽毛球",
+      "category": "运动",
+      "place": "深圳南山",
+      "time": "周五 19:30",
+      "images": [
+        "activity_badminton.png"
+      ],
+      "body": "下班后一起来打球。"
+    },
+    {
+      "id": "post-exhibit",
+      "owner": "breeze",
+      "kind": "post",
+      "title": "看完展，沿街慢慢走了一圈",
+      "body": "最喜欢入口右手边那组城市纪实照片。看完展没有急着回家，沿街走了一会儿。下次想带胶片机再去一次。",
+      "images": [
+        "post_exhibit_a.png"
+      ],
+      "date": "12月6日"
+    },
+    {
+      "id": "post-mine",
+      "owner": "local-18800000000",
+      "kind": "post",
+      "title": "下次一起去看展吧",
+      "body": "分享了周末看展和散步的照片",
+      "images": [
+        "post_cover_mine.png"
+      ],
+      "date": "12月6日"
+    },
+    {
+      "id": "post-coffee",
+      "owner": "poetry",
+      "kind": "post",
+      "title": "周末试了一家手冲店",
+      "body": "在福田发现一家手冲店。",
+      "images": [
+        "post_cover_poetry.png"
+      ],
+      "date": "12月6日"
+    },
+    {
+      "id": "post-cycle",
+      "owner": "hill",
+      "kind": "post",
+      "title": "想慢慢骑一圈深圳湾",
+      "body": "沿着海边骑一圈，看看落日。",
+      "images": [
+        "post_cover_hill.png"
+      ],
+      "date": "12月6日"
+    },
+    {
+      "id": "breeze-ride",
+      "owner": "breeze",
+      "kind": "post",
+      "title": "想慢慢骑一圈深圳湾",
+      "body": "想慢慢骑一圈深圳湾",
+      "place": "深圳南山",
+      "date": "12月4日",
+      "images": [
+        "profile_breeze_post_ride.png"
+      ]
+    },
+    {
+      "id": "review-photo-walk",
+      "owner": "local-18800000000",
+      "kind": "activity",
+      "title": "莲花山傍晚拍照散步",
+      "category": "户外",
+      "place": "深圳莲花山公园 · 南门",
+      "time": "周日下午 16:30",
+      "deadline": "周日中午 12:00",
+      "capacity": 6,
+      "images": [
+        "activity_walk.png"
+      ],
+      "body": "从南门出发，沿草坪和观景步道走一圈。想拍照就停一停，带手机就能参加，预计散步一个半小时。"
+    },
+    {
+      "id": "review-coffee-notes",
+      "owner": "local-18800000000",
+      "kind": "post",
+      "title": "在福田找到一家安静的咖啡店",
+      "body": "点了杯花香明显的手冲，坐在窗边看了会儿书。下次想找个下午，带上相机去附近街区再走走。",
+      "place": "深圳福田",
+      "images": [
+        "post_cover_poetry.png"
+      ],
+      "date": "12月8日"
+    }
+  ],
+  "links": [
+    {
+      "kind": "join",
+      "actor": "breeze",
+      "target": "hike"
+    },
+    {
+      "kind": "join",
+      "actor": "moon",
+      "target": "hike"
+    },
+    {
+      "kind": "join",
+      "actor": "poetry",
+      "target": "hike"
+    },
+    {
+      "kind": "join",
+      "actor": "mint",
+      "target": "hike"
+    },
+    {
+      "kind": "join",
+      "actor": "designer",
+      "target": "hike"
+    },
+    {
+      "kind": "join",
+      "actor": "breeze",
+      "target": "food"
+    },
+    {
+      "kind": "join",
+      "actor": "moon",
+      "target": "food"
+    },
+    {
+      "kind": "join",
+      "actor": "hill",
+      "target": "food"
+    },
+    {
+      "kind": "save",
+      "actor": "local-18800000000",
+      "target": "exhibit"
+    },
+    {
+      "kind": "follow",
+      "actor": "local-18800000000",
+      "target": "breeze"
+    },
+    {
+      "kind": "join",
+      "actor": "local-18800000000",
+      "target": "walk"
+    },
+    {
+      "kind": "join",
+      "actor": "breeze",
+      "target": "review-photo-walk"
+    },
+    {
+      "kind": "like",
+      "actor": "moon",
+      "target": "review-coffee-notes"
+    }
+  ],
+  "comments": [
+    {
+      "id": "c1",
+      "author": "moon",
+      "target": "post-exhibit",
+      "text": "这周还开吗？我也想找时间去。",
+      "date": "12月6日"
+    },
+    {
+      "id": "c2",
+      "author": "local-18800000000",
+      "target": "post-exhibit",
+      "text": "我也喜欢纪实摄影。",
+      "date": "12月6日"
+    },
+    {
+      "id": "review-coffee-comment",
+      "author": "poetry",
+      "target": "review-coffee-notes",
+      "text": "听起来不错，有机会也想去坐坐。",
+      "date": "12月9日"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "author": "breeze",
+      "target": "local-18800000000",
+      "text": "周六下午一起去看展吗？",
+      "date": ""
+    },
+    {
+      "id": "m2",
+      "author": "local-18800000000",
+      "target": "breeze",
+      "text": "可以呀，你想几点集合？",
+      "date": ""
+    },
+    {
+      "id": "m3",
+      "author": "breeze",
+      "target": "local-18800000000",
+      "text": "三点见，入口旁有咖啡店。",
+      "date": ""
+    },
+    {
+      "id": "m4",
+      "author": "mint",
+      "target": "local-18800000000",
+      "text": "周五有网球局，报名不？",
+      "date": ""
+    },
+    {
+      "id": "m5",
+      "author": "sunny",
+      "target": "local-18800000000",
+      "text": "这周有空不？去爬山啊",
+      "date": ""
+    },
+    {
+      "id": "m6",
+      "author": "designer",
+      "target": "local-18800000000",
+      "text": "看你偷偷报名了",
+      "date": ""
+    }
+  ],
+  "invitations": [
+    {
+      "id": "i1",
+      "entry": "exhibit",
+      "sender": "breeze",
+      "recipient": "local-18800000000",
+      "status": "pending"
+    }
+  ],
+  "submissions": []
+}

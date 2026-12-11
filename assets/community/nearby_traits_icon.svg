@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="11.25" height="11.25" viewBox="0 0 11.25 11.25" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 11">
+<mask id="stroke0_0_196" fill="white">
+<path d="M9.33333 6.58333C9.33333 9.16066 7.244 11.25 4.66667 11.25C2.08934 11.25 0 9.16066 0 6.58333C0 4.006 2.08934 1.91667 4.66667 1.91667C7.244 1.91667 9.33333 4.006 9.33333 6.58333Z"/>
+</mask>
+<ellipse id="Ellipse 2" cx="4.66667" cy="6.58333" rx="4.66667" ry="4.66667" stroke-width="3" stroke-linecap="round" stroke="#FF4288" mask="url(#stroke0_0_196)"/>
+<path id="Vector 5" d="M10.5 0.75L7.58333 3.66667" stroke-width="1.5" stroke-linecap="round" stroke="#FF4288"/>
+<path id="Vector 6" d="M10.5 3.66667L7.58333 0.75" stroke-width="1.16667" stroke-linecap="round" stroke="#FF4288"/>
+</g>
+</svg>

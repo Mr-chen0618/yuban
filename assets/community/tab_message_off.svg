@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Component 2">
+<rect id="Rectangle 4410" width="28" height="28" fill="white"/>
+<mask id="stroke0_0_180" fill="white">
+<path d="M26 14C26 7.37458 20.6281 2 14 2C7.37189 2 2 7.37458 2 14C2 20.6281 7.37189 26 14 26H24.7303C25.1069 26 25.4109 25.696 25.4109 25.3248L23.9348 23.0597C23.4497 22.3153 23.529 21.349 24.019 20.6079C25.2721 18.713 26 16.4423 26 14Z"/>
+</mask>
+<path id="Vector" d="M26 14C26 7.37458 20.6281 2 14 2C7.37189 2 2 7.37458 2 14C2 20.6281 7.37189 26 14 26H24.7303C25.1069 26 25.4109 25.696 25.4109 25.3248L23.9348 23.0597C23.4497 22.3153 23.529 21.349 24.019 20.6079C25.2721 18.713 26 16.4423 26 14Z" stroke-width="3.93506" stroke="#333333" mask="url(#stroke0_0_180)"/>
+<rect id="Rectangle 4412" x="9" y="11" width="2.5" height="5" rx="1.25" fill="#333333"/>
+<rect id="Rectangle 4413" x="14.5" y="11" width="2.5" height="5" rx="1.25" fill="#333333"/>
+</g>
+</svg>
