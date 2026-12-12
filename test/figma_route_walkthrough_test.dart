@@ -254,6 +254,9 @@ void main() {
     await action('接受邀请');
     verify('已确认');
     await tapWithPostFrameWrite(tester, '打开会话');
+    final backButton = find.byType(BackButton).hitTestable();
+    expect(tester.getTopLeft(backButton).dx, 16);
+    expect(tester.getCenter(find.text('晚风寄信')).dx, 187.5);
     await tester.enterText(find.byType(TextField), '收到，我们周六见。');
     await action('发送');
     verify('收到，我们周六见。');
@@ -309,9 +312,9 @@ void main() {
     verify('发消息');
   });
 
-  testWidgets('无原稿的举报原因通过 UI 写入真实记录', (tester) async {
+  testWidgets('聊天更多菜单可举报和拉黑当前用户', (tester) async {
     final fixture = await start(tester);
-    await tap(tester, '附近搭子');
+    await tap(tester, '消息');
     await tapWithPostFrameWrite(tester, '晚风寄信');
     await tester.tap(find.byTooltip('更多').hitTestable());
     await tester.pumpAndSettle();
@@ -329,12 +332,25 @@ void main() {
     });
     await tester.pumpAndSettle();
     verify('晚风寄信');
+    await tester.runAsync(() async {
+      await tester.tap(find.byTooltip('更多').hitTestable());
+      await tester.pumpAndSettle();
+      await tap(tester, '拉黑');
+      verify('拉黑该用户？');
+      await tester.tap(find.text('拉黑').hitTestable());
+      await fixture.scope
+          .read(communityProvider.notifier)
+          .run((repo) => repo.read());
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('晚风寄信'), findsNothing);
     final saved = await tester.runAsync(
       () => DiskCommunityRepository(
         fixture.repo.file,
         () async => throw StateError('不应重新加载种子'),
       ).read(),
     );
+    expect(saved?.has(Reaction.block, 'breeze'), isTrue);
     expect(saved?.submissions.last.target, 'report:breeze');
     expect(saved?.submissions.last.text, '其他\n测试报告的完整原因');
   });

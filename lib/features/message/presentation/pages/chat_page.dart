@@ -9,6 +9,7 @@ import 'package:flutter_ios_youbanliao2/features/activity/data/model/invitation_
 import 'package:flutter_ios_youbanliao2/features/activity/presentation/pages/invitation_page.dart';
 import 'package:flutter_ios_youbanliao2/features/activity/presentation/pages/invite_editor_page.dart';
 import 'package:flutter_ios_youbanliao2/features/content/data/model/entry_model.dart';
+import 'package:flutter_ios_youbanliao2/features/moderation/presentation/widgets/content_actions_widget.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/data/model/profile_model.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/presentation/widgets/avatar_widget.dart';
 import 'package:flutter_ios_youbanliao2/features/social/data/enum/reaction.dart';
@@ -156,18 +157,24 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             bottom: blocked,
             child: Column(
               children: [
-                // 会话标题保留原稿透明头部和圆形返回。
+                // 会话头部占满可用宽度，返回按钮贴左，标题居中。
                 SizedBox(
+                  width: double.infinity,
                   height: 52,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      Text(
-                        peer?.name ?? '会话',
-                        style: const TextStyle(
-                          color: ink,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 60),
+                        child: Text(
+                          peer?.name ?? '会话',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: ink,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                       Positioned(
@@ -181,6 +188,23 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                           ),
                         ),
                       ),
+                      if (peer != null && peer.id != me)
+                        Positioned(
+                          right: 16,
+                          child: SizedBox.square(
+                            dimension: 36,
+                            child: IconButton(
+                              tooltip: '更多',
+                              padding: EdgeInsets.zero,
+                              style: IconButton.styleFrom(
+                                backgroundColor: const Color(0x99ffffff),
+                              ),
+                              onPressed: () =>
+                                  showMore(context, ref, owner: widget.peer),
+                              icon: const Icon(Icons.more_horiz, color: ink),
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
