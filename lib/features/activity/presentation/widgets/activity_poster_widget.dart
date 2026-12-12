@@ -40,7 +40,11 @@ class ActivityPoster extends StatelessWidget {
         ),
         Material(
           color: Colors.transparent,
-          child: InkWell(onTap: onTap),
+          child: InkWell(
+            onTap: onTap,
+            splashFactory: NoSplash.splashFactory,
+            overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+          ),
         ),
         Positioned(
           top: 0,

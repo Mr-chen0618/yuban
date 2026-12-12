@@ -11,6 +11,7 @@ class PersonGallery extends StatefulWidget {
     required this.onMore,
     this.coverHeight = 330,
     this.showThumbnails = true,
+    this.showNavigation = true,
     super.key,
   });
 
@@ -19,6 +20,7 @@ class PersonGallery extends StatefulWidget {
   final VoidCallback onMore;
   final double coverHeight;
   final bool showThumbnails;
+  final bool showNavigation;
 
   @override
   State<PersonGallery> createState() => _PersonGalleryState();
@@ -37,7 +39,6 @@ class _PersonGalleryState extends State<PersonGallery> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final scale = (constraints.maxWidth / 375).clamp(.8, 1.2);
-      final top = MediaQuery.paddingOf(context).top;
       return SizedBox(
         height: widget.coverHeight * scale,
         child: Stack(
@@ -93,43 +94,66 @@ class _PersonGalleryState extends State<PersonGallery> {
                   ),
                 ),
               ),
-            // 系统状态栏区域下方是返回和更多入口。
-            Positioned(
-              left: 16 * scale,
-              right: 16 * scale,
-              top: top + 8 * scale,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  SizedBox.square(
-                    dimension: 36,
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      tooltip: '返回',
-                      onPressed: () => Navigator.maybePop(context),
-                      style: IconButton.styleFrom(
-                        backgroundColor: const Color(0x5915241f),
-                      ),
-                      icon: const DesignIcon(
-                        'profile_header_other',
-                        size: 36,
-                        height: 20,
-                      ),
-                    ),
-                  ),
-                  SizedBox.square(
-                    dimension: 36,
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      tooltip: '更多',
-                      onPressed: widget.onMore,
-                      style: IconButton.styleFrom(
-                        backgroundColor: const Color(0x5915241f),
-                      ),
-                      icon: const DesignIcon('profile_header_more', size: 28),
-                    ),
-                  ),
-                ],
+            if (widget.showNavigation)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: PersonGalleryNavigation(onMore: widget.onMore),
+              ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+/// 在状态栏安全区下方展示封面返回和更多入口。
+class PersonGalleryNavigation extends StatelessWidget {
+  const PersonGalleryNavigation({required this.onMore, super.key});
+
+  final VoidCallback onMore;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final scale = (constraints.maxWidth / 375).clamp(.8, 1.2);
+      return Padding(
+        padding: EdgeInsets.fromLTRB(
+          16 * scale,
+          MediaQuery.paddingOf(context).top + 8 * scale,
+          16 * scale,
+          0,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            SizedBox.square(
+              dimension: 36,
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                tooltip: '返回',
+                onPressed: () => Navigator.maybePop(context),
+                style: IconButton.styleFrom(
+                  backgroundColor: const Color(0x5915241f),
+                ),
+                icon: const DesignIcon(
+                  'profile_header_other',
+                  size: 36,
+                  height: 20,
+                ),
+              ),
+            ),
+            SizedBox.square(
+              dimension: 36,
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                tooltip: '更多',
+                onPressed: onMore,
+                style: IconButton.styleFrom(
+                  backgroundColor: const Color(0x5915241f),
+                ),
+                icon: const DesignIcon('profile_header_more', size: 28),
               ),
             ),
           ],

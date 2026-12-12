@@ -44,114 +44,150 @@ class ActivityDetailView extends StatelessWidget {
       scaffoldBackgroundColor: Colors.white,
       body: Semantics(
         label: '活动详情',
-        child: ListView(
-          padding: EdgeInsets.zero,
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            // 原稿封面不复用普通 AppBar。
-            PersonGallery(
-              photos: [if (entry.images.isNotEmpty) entry.images.first],
-              labels: const [],
-              onMore: onMore,
-              coverHeight: 339,
-              showThumbnails: false,
-            ),
-            // 白色资料面板与封面的交接保留 20dp 重叠。
-            Transform.translate(
-              offset: const Offset(0, -20),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(15, 15, 15, 24),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+            ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                // 封面与活动资料一起滚动。
+                PersonGallery(
+                  photos: [if (entry.images.isNotEmpty) entry.images.first],
+                  labels: const [],
+                  onMore: onMore,
+                  coverHeight: 339,
+                  showThumbnails: false,
+                  showNavigation: false,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 9,
-                  children: [
-                    Text(
-                      entry.title,
-                      style: const TextStyle(
-                        color: ink,
-                        fontSize: 22,
-                        height: 1.3,
-                        fontWeight: FontWeight.w600,
+                // 白色资料面板与封面的交接保留 20dp 重叠。
+                Transform.translate(
+                  offset: const Offset(0, -20),
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(15, 15, 15, 24),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(22),
                       ),
                     ),
-                    if (entry.category.isNotEmpty)
-                      Container(
-                        decoration: BoxDecoration(
-                          color: pale,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4,
-                        ),
-                        child: Text(
-                          entry.category,
-                          style: const TextStyle(color: forest, fontSize: 12),
-                        ),
-                      ),
-                    Text(
-                      entry.body,
-                      style: const TextStyle(
-                        color: Color(0xff526159),
-                        height: 1.5,
-                        fontSize: 14,
-                      ),
-                    ),
-                    AppTapArea(
-                      onTap: onAuthor,
-                      child: Row(
-                        spacing: 5,
-                        children: [
-                          Avatar(author, size: 15),
-                          Text(
-                            '${author?.name ?? '用户'} 发起',
-                            style: const TextStyle(color: muted, fontSize: 12),
-                          ),
-                        ],
-                      ),
-                    ),
-                    // 活动规则与线性原稿图标。
-                    Column(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 9,
                       children: [
-                        _buildField('活动时间', readableDate(entry.time), 1),
-                        _buildField('活动地点', entry.place, 2),
-                        _buildField('费用方式', entry.cost, 3),
-                        _buildField(
-                          '同行名额',
-                          entry.capacity == 0 ? '不限' : '${entry.capacity} 位搭子',
-                          4,
-                        ),
-                        _buildField('报名截止', readableDate(entry.deadline), 5),
-                        if (entry.cancellation.isNotEmpty)
-                          _buildField('取消说明', entry.cancellation),
-                      ],
-                    ),
-                    if (entry.images.length > 1) ...[
-                      const Row(
-                        spacing: 7,
-                        children: [
-                          SizedBox(
-                            width: 3,
-                            height: 22,
-                            child: ColoredBox(color: Color(0xff12c57d)),
+                        Text(
+                          entry.title,
+                          style: const TextStyle(
+                            color: ink,
+                            fontSize: 22,
+                            height: 1.3,
+                            fontWeight: FontWeight.w600,
                           ),
-                          Text(
-                            '活动图片',
-                            style: TextStyle(
-                              color: ink,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
+                        ),
+                        if (entry.category.isNotEmpty)
+                          Container(
+                            decoration: BoxDecoration(
+                              color: pale,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            child: Text(
+                              entry.category,
+                              style: const TextStyle(
+                                color: forest,
+                                fontSize: 12,
+                              ),
                             ),
                           ),
+                        Text(
+                          entry.body,
+                          style: const TextStyle(
+                            color: Color(0xff526159),
+                            height: 1.5,
+                            fontSize: 14,
+                          ),
+                        ),
+                        AppTapArea(
+                          onTap: onAuthor,
+                          child: Row(
+                            spacing: 5,
+                            children: [
+                              Avatar(author, size: 15),
+                              Text(
+                                '${author?.name ?? '用户'} 发起',
+                                style: const TextStyle(
+                                  color: muted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        // 活动规则与线性原稿图标。
+                        Column(
+                          children: [
+                            _buildField('活动时间', readableDate(entry.time), 1),
+                            _buildField('活动地点', entry.place, 2),
+                            _buildField('费用方式', entry.cost, 3),
+                            _buildField(
+                              '同行名额',
+                              entry.capacity == 0
+                                  ? '不限'
+                                  : '${entry.capacity} 位搭子',
+                              4,
+                            ),
+                            _buildField(
+                              '报名截止',
+                              readableDate(entry.deadline),
+                              5,
+                            ),
+                            if (entry.cancellation.isNotEmpty)
+                              _buildField('取消说明', entry.cancellation),
+                          ],
+                        ),
+                        if (entry.images.length > 1) ...[
+                          const Row(
+                            spacing: 7,
+                            children: [
+                              SizedBox(
+                                width: 3,
+                                height: 22,
+                                child: ColoredBox(color: Color(0xff12c57d)),
+                              ),
+                              Text(
+                                '活动图片',
+                                style: TextStyle(
+                                  color: ink,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                          PhotoStrip(entry.images.skip(1).toList()),
                         ],
-                      ),
-                      PhotoStrip(entry.images.skip(1).toList()),
-                    ],
-                  ],
+                      ],
+                    ),
+                  ),
                 ),
+              ],
+            ),
+            // 导航独立覆盖在滚动区域顶部，保留封面上的按钮样式。
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x9915241f), Colors.transparent],
+                  ),
+                ),
+                child: PersonGalleryNavigation(onMore: onMore),
               ),
             ),
           ],

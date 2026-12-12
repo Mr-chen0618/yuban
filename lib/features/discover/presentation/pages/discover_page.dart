@@ -14,6 +14,7 @@ import 'package:flutter_ios_youbanliao2/shared/widgets/feedback/empty_content_wi
 import 'package:flutter_ios_youbanliao2/shared/widgets/images/local_art_widget.dart';
 import 'package:flutter_ios_youbanliao2/features/message/presentation/pages/notification_page.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/images/design_icon_widget.dart';
+import 'package:flutter_ios_youbanliao2/shared/widgets/layout/refreshable_feed_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../widgets/recommended_person_widget.dart';
@@ -28,6 +29,9 @@ class DiscoverView extends ConsumerStatefulWidget {
 /// 保留发现页面的当前筛选项。
 class _DiscoverViewState extends ConsumerState<DiscoverView> {
   int _selection = 0;
+
+  /// 通过现有 Repository 重新读取社区数据。
+  Future<bool> _refresh() => perform(ref, (repository) => repository.read());
 
   // 发现筛选与推荐内容。
   @override
@@ -55,11 +59,16 @@ class _DiscoverViewState extends ConsumerState<DiscoverView> {
       children: [
         // 推荐使用全幅背景，广场与关注采用原稿两列瀑布卡片。
         if (isFeatured)
-          if (people.isEmpty)
-            const Empty('暂无搭子推荐')
-          else
-            PageView.builder(
-              itemCount: people.length,
+          RefreshableFeed(
+            key: const ValueKey('featured'),
+            itemCount: people.length,
+            onRefresh: _refresh,
+            empty: const Empty('暂无搭子推荐'),
+            refreshEdgeOffset: 52,
+            builder: (context, visibleCount) => PageView.builder(
+              scrollDirection: Axis.vertical,
+              physics: const AlwaysScrollableScrollPhysics(),
+              itemCount: visibleCount,
               itemBuilder: (context, index) {
                 final person = people[index];
                 final followed = state.has(Reaction.follow, person.id);
@@ -78,28 +87,33 @@ class _DiscoverViewState extends ConsumerState<DiscoverView> {
                   onOpen: () => openPerson(context, person.id),
                 );
               },
-            )
+            ),
+          )
         else
           Padding(
             padding: const EdgeInsets.only(top: 52),
-            child: entries.isEmpty
-                ? const Empty('暂无动态')
-                : GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(12, 2, 12, 12),
-                    gridDelegate:
-                        const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 238,
-                          mainAxisExtent: 243,
-                          mainAxisSpacing: 8,
-                          crossAxisSpacing: 8,
-                        ),
-                    itemCount: entries.length,
-                    itemBuilder: (context, index) => _buildPost(
-                      context,
-                      entries[index],
-                      state.profile(entries[index].owner),
-                    ),
-                  ),
+            child: RefreshableFeed(
+              key: ValueKey(_selection),
+              itemCount: entries.length,
+              onRefresh: _refresh,
+              empty: const Empty('暂无动态'),
+              builder: (context, visibleCount) => GridView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(12, 2, 12, 12),
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 238,
+                  mainAxisExtent: 243,
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
+                ),
+                itemCount: visibleCount,
+                itemBuilder: (context, index) => _buildPost(
+                  context,
+                  entries[index],
+                  state.profile(entries[index].owner),
+                ),
+              ),
+            ),
           ),
         Positioned(
           top: 0,

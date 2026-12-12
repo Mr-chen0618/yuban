@@ -15,6 +15,7 @@ import 'package:flutter_ios_youbanliao2/features/home/presentation/widgets/nearb
 import 'package:flutter_ios_youbanliao2/shared/widgets/images/design_icon_widget.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/images/local_art_widget.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/layout/option_sheet_widget.dart';
+import 'package:flutter_ios_youbanliao2/shared/widgets/layout/refreshable_feed_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 展示当前活动和附近搭子。
@@ -38,6 +39,9 @@ class _HomeViewState extends ConsumerState<HomeView> {
     _searchInput.dispose();
     super.dispose();
   }
+
+  /// 通过现有 Repository 重新读取社区数据。
+  Future<bool> _refresh() => perform(ref, (repository) => repository.read());
 
   // 活动筛选及附近搭子列表。
   @override
@@ -158,41 +162,45 @@ class _HomeViewState extends ConsumerState<HomeView> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                entries.isEmpty
-                    ? const Empty('暂无活动')
-                    : LayoutBuilder(
-                        builder: (context, size) => GridView.builder(
-                          padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-                          gridDelegate:
-                              SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: size.maxWidth > 580 ? 3 : 2,
-                                mainAxisExtent: 248,
-                                mainAxisSpacing: 8,
-                                crossAxisSpacing: 8,
-                              ),
-                          itemCount: entries.length,
-                          itemBuilder: (context, index) {
-                            final entry = entries[index];
-                            final joined = state.has(Reaction.join, entry.id);
-                            return ActivityPoster(
-                              entry,
-                              onTap: () => openEntry(context, entry.id),
-                              joined: joined,
-                              count: state.count(Reaction.join, entry.id),
-                              join: entry.owner == state.currentId
-                                  ? null
-                                  : () => perform(
-                                      ref,
-                                      (r) => r.setReaction(
-                                        Reaction.join,
-                                        entry.id,
-                                        !joined,
-                                      ),
-                                    ),
-                            );
-                          },
-                        ),
+                RefreshableFeed(
+                  key: ValueKey(('activities', _city, _filter)),
+                  itemCount: entries.length,
+                  onRefresh: _refresh,
+                  empty: const Empty('暂无活动'),
+                  builder: (context, visibleCount) => LayoutBuilder(
+                    builder: (context, size) => GridView.builder(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: size.maxWidth > 580 ? 3 : 2,
+                        mainAxisExtent: 248,
+                        mainAxisSpacing: 8,
+                        crossAxisSpacing: 8,
                       ),
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      itemCount: visibleCount,
+                      itemBuilder: (context, index) {
+                        final entry = entries[index];
+                        final joined = state.has(Reaction.join, entry.id);
+                        return ActivityPoster(
+                          entry,
+                          onTap: () => openEntry(context, entry.id),
+                          joined: joined,
+                          count: state.count(Reaction.join, entry.id),
+                          join: entry.owner == state.currentId
+                              ? null
+                              : () => perform(
+                                  ref,
+                                  (r) => r.setReaction(
+                                    Reaction.join,
+                                    entry.id,
+                                    !joined,
+                                  ),
+                                ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
                 Positioned(
                   right: 16,
                   // 悬浮发布按钮覆盖在活动列表上。
@@ -229,23 +237,27 @@ class _HomeViewState extends ConsumerState<HomeView> {
           ),
         ] else ...[
           Expanded(
-            child: people.isEmpty
-                ? const Empty('没有找到符合条件的搭子')
-                : ListView.separated(
-                    padding: const EdgeInsets.all(12),
-                    itemCount: people.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 8),
-                    itemBuilder: (context, index) {
-                      final profile = people[index];
-                      return NearbyProfileCard(
-                        profile: profile,
-                        demoVerified: state.hasDemoVerification(profile.id),
-                        onOpen: () => openPerson(context, profile.id),
-                        onInvite: () =>
-                            openPage(context, InviteEditor(profile.id)),
-                      );
-                    },
-                  ),
+            child: RefreshableFeed(
+              key: ValueKey(('nearby', _city, _search)),
+              itemCount: people.length,
+              onRefresh: _refresh,
+              empty: const Empty('没有找到符合条件的搭子'),
+              builder: (context, visibleCount) => ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(12),
+                itemCount: visibleCount,
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                itemBuilder: (context, index) {
+                  final profile = people[index];
+                  return NearbyProfileCard(
+                    profile: profile,
+                    demoVerified: state.hasDemoVerification(profile.id),
+                    onOpen: () => openPerson(context, profile.id),
+                    onInvite: () => openPage(context, InviteEditor(profile.id)),
+                  );
+                },
+              ),
+            ),
           ),
         ],
       ],
