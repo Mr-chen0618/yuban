@@ -147,7 +147,7 @@ class _OnboardingState extends ConsumerState<OnboardingPage> {
           height: 44,
         ),
         const SizedBox(height: 35),
-        FigmaGradientAction('进入微撩', _isBusy ? null : _save, height: 44),
+        FigmaGradientAction('进入趣约聊', _isBusy ? null : _save, height: 44),
       ],
     ),
   );

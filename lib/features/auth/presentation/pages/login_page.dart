@@ -137,7 +137,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           ),
         ),
         const Text(
-          '欢迎来到微撩',
+          '欢迎来到趣约聊',
           style: TextStyle(
             fontSize: 22,
             height: 1.3,

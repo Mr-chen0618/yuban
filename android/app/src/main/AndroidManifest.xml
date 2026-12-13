@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
-        android:label="微撩"
+        android:label="趣约聊"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -84,7 +84,7 @@ void verify(String text) => expect(find.text(text), findsWidgets);
 void main() {
   testWidgets('登录与新用户资料画板的实际入口', (tester) async {
     await start(tester, phone: null);
-    verify('欢迎来到微撩');
+    verify('欢迎来到趣约聊');
     await tester.pumpWidget(const SizedBox.shrink());
     final fixture = await start(tester, phone: '13900139000');
     verify('完善资料，让同频的搭子认识你');
@@ -98,7 +98,7 @@ void main() {
     await tap(tester, '女');
     await tap(tester, '确认');
     await tester.runAsync(() async {
-      await tester.tap(find.text('进入微撩').hitTestable());
+      await tester.tap(find.text('进入趣约聊').hitTestable());
       await fixture.scope
           .read(communityProvider.notifier)
           .run((repo) => repo.read());
