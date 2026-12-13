@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_ios_youbanliao2/app/di/community_provider.dart';
 import 'package:flutter_ios_youbanliao2/app/navigation/entity_routes.dart';
-import 'package:flutter_ios_youbanliao2/app/navigation/open_page.dart';
 import 'package:flutter_ios_youbanliao2/features/activity/data/enum/invitation_status.dart';
 import 'package:flutter_ios_youbanliao2/features/social/data/enum/reaction.dart';
-import 'package:flutter_ios_youbanliao2/features/support/presentation/pages/support_page.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/images/local_art_widget.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/layout/card_panel_widget.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/layout/community_scaffold_widget.dart';
@@ -15,7 +13,7 @@ class NotificationPage extends ConsumerWidget {
   const NotificationPage({this.interactive = false, super.key});
   final bool interactive;
 
-  // 通知记录与服务入口。
+  // 通知记录和空状态。
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(communityProvider).value!;
@@ -24,20 +22,20 @@ class NotificationPage extends ConsumerWidget {
       (item) =>
           item.sender == myId &&
           item.status != InvitationStatus.pending &&
-          !state.has(Reaction.block, item.recipient) &&
+          !state.isBlockedWith(item.recipient) &&
           state.entry(item.entry) != null &&
           state.me?.reminders == true,
     );
     final replies = state.comments.where(
       (item) =>
           item.author != myId &&
-          !state.has(Reaction.block, item.author) &&
+          !state.isBlockedWith(item.author) &&
           state.entry(item.target)?.owner == myId,
     );
     final reactions = state.links.where(
       (item) =>
           item.actor != myId &&
-          !state.has(Reaction.block, item.actor) &&
+          !state.isBlockedWith(item.actor) &&
           ((item.kind == Reaction.like &&
                   state.entry(item.target)?.owner == myId) ||
               (item.kind == Reaction.follow && item.target == myId)),
@@ -73,28 +71,6 @@ class NotificationPage extends ConsumerWidget {
     return CommunityPage(
       title: interactive ? '互动通知' : '系统通知',
       useTranslucentHeader: true,
-      // 系统通知的帮助入口位于原稿底栏。
-      bottom: interactive
-          ? null
-          : Row(
-              children: [
-                Expanded(
-                  child: _buildService(
-                    '意见反馈',
-                    const Offset(0, -38),
-                    () => openPage(context, const SupportPage(feedback: true)),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _buildService(
-                    '联系客服',
-                    const Offset(-117, 0),
-                    () => openPage(context, const SupportPage()),
-                  ),
-                ),
-              ],
-            ),
       child: tiles.isEmpty
           ? const Align(
               alignment: Alignment(0, -.14),
@@ -132,42 +108,6 @@ class NotificationPage extends ConsumerWidget {
             ),
     );
   }
-
-  /// 原稿白色的客服与反馈按钮。
-  Widget _buildService(String label, Offset iconOffset, VoidCallback tap) =>
-      Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: tap,
-          child: SizedBox(
-            height: 43,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 10,
-              children: [
-                SizedBox(
-                  width: 39,
-                  height: 38,
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        left: iconOffset.dx,
-                        top: iconOffset.dy,
-                        width: 156,
-                        height: 76,
-                        child: const Art('my_accent.png'),
-                      ),
-                    ],
-                  ),
-                ),
-                Text(label, style: const TextStyle(fontSize: 13)),
-              ],
-            ),
-          ),
-        ),
-      );
 }
 
 String _responseLabel(InvitationStatus status) => switch (status) {

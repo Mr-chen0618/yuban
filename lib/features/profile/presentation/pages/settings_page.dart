@@ -1,11 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_ios_youbanliao2/app/di/community_provider.dart';
+import 'package:flutter_ios_youbanliao2/app/navigation/legal_document.dart';
 import 'package:flutter_ios_youbanliao2/app/navigation/open_page.dart';
 import 'package:flutter_ios_youbanliao2/app/presentation/perform_action.dart';
 import 'package:flutter_ios_youbanliao2/app/theme/community_colors.dart';
 import 'package:flutter_ios_youbanliao2/features/moderation/presentation/pages/blocked_page.dart';
-import 'package:flutter_ios_youbanliao2/features/support/presentation/pages/support_page.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/feedback/app_confirmation.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/layout/community_scaffold_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,24 +24,32 @@ class SettingsPage extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(12, 7, 12, 14),
         children: [
-          // 原稿把两个开关放在独立的白色卡片。
+          // 活动通知设置沿用原稿的独立白色卡片。
           _buildGroup([
-            _buildSwitch(
-              '活动提醒',
+            _buildActivityNotifications(
               me.reminders,
               (value) => perform(
                 ref,
                 (repo) => repo.updatePreferences(reminders: value),
               ),
             ),
-            _buildSwitch(
-              '显示在线状态',
-              me.online,
-              (value) =>
-                  perform(ref, (repo) => repo.updatePreferences(online: value)),
-            ),
           ]),
           const SizedBox(height: 11),
+          // 协议与登录页共用同一份在线文档。
+          _buildGroup([
+            for (final document in LegalDocument.values)
+              ListTile(
+                title: Text(document.title),
+                trailing: const Icon(
+                  Icons.chevron_right,
+                  color: muted,
+                  size: 18,
+                ),
+                onTap: () => document.open(context),
+              ),
+          ]),
+          const SizedBox(height: 11),
+          // 管理黑名单并退出当前会话。
           _buildGroup([
             ListTile(
               title: const Text('黑名单'),
@@ -51,11 +59,6 @@ class SettingsPage extends ConsumerWidget {
               ),
               trailing: const Icon(Icons.chevron_right, color: muted, size: 18),
               onTap: () => openPage(context, const BlockedPage()),
-            ),
-            ListTile(
-              title: const Text('联系客服'),
-              trailing: const Icon(Icons.chevron_right, color: muted, size: 18),
-              onTap: () => openPage(context, const SupportPage()),
             ),
             ListTile(
               title: const Text('退出登录'),
@@ -76,6 +79,7 @@ class SettingsPage extends ConsumerWidget {
     );
   }
 
+  /// 将相关操作放入同一张卡片。
   Widget _buildGroup(List<Widget> rows) => Material(
     color: Colors.white,
     borderRadius: BorderRadius.circular(16),
@@ -90,17 +94,25 @@ class SettingsPage extends ConsumerWidget {
     ),
   );
 
-  Widget _buildSwitch(String label, bool value, ValueChanged<bool> change) =>
-      SizedBox(
-        height: 51,
+  /// 展示邀请通知开关及其作用范围。
+  Widget _buildActivityNotifications(bool value, ValueChanged<bool> change) =>
+      ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 51),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           child: Row(
             children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: const TextStyle(fontSize: 14, color: ink),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('活动通知', style: TextStyle(fontSize: 14, color: ink)),
+                    Text(
+                      '在通知中心显示活动邀请结果',
+                      style: TextStyle(fontSize: 12, color: muted),
+                    ),
+                  ],
                 ),
               ),
               Transform.scale(

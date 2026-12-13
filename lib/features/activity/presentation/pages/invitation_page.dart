@@ -9,7 +9,6 @@ import 'package:flutter_ios_youbanliao2/features/activity/data/model/invitation_
 import 'package:flutter_ios_youbanliao2/features/activity/presentation/widgets/invitation_summary_widget.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/gestures/app_tap_area.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/presentation/widgets/avatar_widget.dart';
-import 'package:flutter_ios_youbanliao2/features/social/data/enum/reaction.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/feedback/empty_content_widget.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/layout/card_panel_widget.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/layout/community_scaffold_widget.dart';
@@ -40,7 +39,7 @@ class _InvitationPageState extends ConsumerState<InvitationPage> {
     final invitations = state.invitations
         .where((item) {
           final peer = _selected == 0 ? item.sender : item.recipient;
-          return !state.has(Reaction.block, peer) &&
+          return !state.isBlockedWith(peer) &&
               (_selected == 0 ? item.recipient : item.sender) ==
                   state.currentId &&
               state.entry(item.entry) != null;

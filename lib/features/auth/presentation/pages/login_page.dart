@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_ios_youbanliao2/app/di/community_provider.dart';
+import 'package:flutter_ios_youbanliao2/app/navigation/legal_document.dart';
 import 'package:flutter_ios_youbanliao2/app/presentation/perform_action.dart';
 import 'package:flutter_ios_youbanliao2/app/theme/community_colors.dart';
 import 'package:flutter_ios_youbanliao2/core/utils/input_validator.dart';
@@ -64,7 +65,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         const Duration(seconds: 1),
         _updateResendCountdown,
       );
-      AppToast.show('验证码已发送');
+      AppToast.show('验证码发送成功');
     } catch (error) {
       if (mounted) AppToast.showError(error);
     } finally {
@@ -103,22 +104,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     await perform(ref, (repository) => repository.verifyLoginCode(phone, code));
     if (mounted) setState(() => _isSigningIn = false);
   }
-
-  /// 打开协议说明。
-  Future<void> _explain(String title, String message) => showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      // 标题栏操作。
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('关闭'),
-        ),
-      ],
-    ),
-  );
 
   // 登录表单与协议入口。
   @override
@@ -193,9 +178,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               ),
             ),
             const Text('我已阅读并同意', style: TextStyle(color: muted, fontSize: 11)),
-            _buildLegalLink('用户协议', '请遵守社区规则，尊重其他用户。请勿发布违法、骚扰内容或未经授权的他人个人信息。'),
+            _buildLegalLink(context, LegalDocument.userAgreement),
             const Text('与', style: TextStyle(color: muted, fontSize: 11)),
-            _buildLegalLink('隐私政策', '手机号用于登录。账号资料和你在应用内保存的内容会存储在本设备上。'),
+            _buildLegalLink(context, LegalDocument.privacyPolicy),
           ],
         ),
       ],
@@ -286,18 +271,19 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   );
 
   /// 展示协议入口。
-  Widget _buildLegalLink(String title, String copy) => InkWell(
-    onTap: () => _explain(title, copy),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Text(
-        '《$title》',
-        style: const TextStyle(
-          color: forest,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
+  Widget _buildLegalLink(BuildContext context, LegalDocument document) =>
+      InkWell(
+        onTap: () => document.open(context),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Text(
+            '《${document.title}》',
+            style: const TextStyle(
+              color: forest,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ),
-      ),
-    ),
-  );
+      );
 }

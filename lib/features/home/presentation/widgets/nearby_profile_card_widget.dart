@@ -1,23 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/data/model/profile_model.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/presentation/widgets/avatar_widget.dart';
-import 'package:flutter_ios_youbanliao2/features/profile/presentation/widgets/demo_badge_widget.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/gestures/app_tap_area.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/images/design_icon_widget.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/images/local_art_widget.dart';
 
-/// 附近搭子画板中的兴趣横条、在线头像和可打开的图库。
+/// 附近搭子画板中的兴趣横条、头像和可打开的图库。
 class NearbyProfileCard extends StatelessWidget {
   const NearbyProfileCard({
     required this.profile,
-    required this.demoVerified,
     required this.onOpen,
     required this.onInvite,
     super.key,
   });
 
   final Profile profile;
-  final bool demoVerified;
   final VoidCallback onOpen;
   final VoidCallback onInvite;
 
@@ -57,7 +54,7 @@ class NearbyProfileCard extends StatelessWidget {
               ],
             ),
           ),
-          // 昵称、认证和缩略图关联同一个用户 ID。
+          // 昵称和缩略图关联同一个用户 ID。
           Container(
             padding: const EdgeInsets.fromLTRB(9, 9, 12, 12),
             decoration: BoxDecoration(
@@ -83,33 +80,15 @@ class NearbyProfileCard extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 spacing: 3,
                                 children: [
-                                  Row(
-                                    spacing: 4,
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          profile.name,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            color: Color(0xff333333),
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                      if (showcase?.verified == true)
-                                        const SizedBox(
-                                          width: 58,
-                                          height: 19,
-                                          child: Art(
-                                            'profile_verified_badge.png',
-                                            fit: BoxFit.contain,
-                                          ),
-                                        )
-                                      else if (demoVerified)
-                                        const DemoBadge(),
-                                    ],
+                                  Text(
+                                    profile.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Color(0xff333333),
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                   _buildTraits(),
                                 ],
@@ -190,50 +169,22 @@ class NearbyProfileCard extends StatelessWidget {
     );
   }
 
-  /// 显示头像状态但不把离线用户标记为在线。
+  /// 展示附近资料头像，点击打开同一用户的个人资料。
   Widget _buildAvatar() {
     final cover = profile.showcase?.nearbyAvatar;
     return AppTapArea(
       onTap: onOpen,
-      child: SizedBox.square(
-        dimension: 62,
-        child: Stack(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(
-                color: profile.online
-                    ? const Color(0xff12ff90)
-                    : const Color(0xffe8eee9),
-                shape: BoxShape.circle,
-              ),
-              child: Avatar(
-                cover == null || cover.isEmpty
-                    ? profile
-                    : profile.copyWith(photo: cover),
-                size: 58,
-              ),
-            ),
-            if (profile.online)
-              Positioned(
-                left: 0,
-                bottom: 0,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 1,
-                    horizontal: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xb3000000),
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                  child: const Text(
-                    '● 在线',
-                    style: TextStyle(fontSize: 8, color: Colors.white),
-                  ),
-                ),
-              ),
-          ],
+      child: Container(
+        padding: const EdgeInsets.all(2),
+        decoration: const BoxDecoration(
+          color: Color(0xffe8eee9),
+          shape: BoxShape.circle,
+        ),
+        child: Avatar(
+          cover == null || cover.isEmpty
+              ? profile
+              : profile.copyWith(photo: cover),
+          size: 58,
         ),
       ),
     );

@@ -29,7 +29,7 @@ class _RelationsPageState extends ConsumerState<RelationsPage> {
     final people = state.profiles.where((person) {
       final following = state.has(Reaction.follow, person.id);
       final follower = state.has(Reaction.follow, profile.id, person.id);
-      return !state.has(Reaction.block, person.id) &&
+      return !state.isBlockedWith(person.id) &&
           switch (_current) {
             0 => following,
             1 => follower,

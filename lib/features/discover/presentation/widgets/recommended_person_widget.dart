@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/data/model/profile_model.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/presentation/widgets/avatar_widget.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/gestures/app_tap_area.dart';
-import 'package:flutter_ios_youbanliao2/shared/widgets/images/design_icon_widget.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/images/local_art_widget.dart';
 
 /// 沿用发现推荐的全幅封面、右侧互动栏和下方人物简介。
@@ -42,7 +41,7 @@ class RecommendedPerson extends StatelessWidget {
           ),
         ),
       ),
-      // 图上人物头像、在线标记和两个独立互动。
+      // 图上人物头像和两个独立互动。
       Align(
         alignment: const Alignment(.96, .49),
         child: Column(
@@ -89,40 +88,15 @@ class RecommendedPerson extends StatelessWidget {
     ],
   );
 
-  /// 在线标记悬在头像的下边缘。
-  Widget _buildAvatar() => SizedBox(
-    width: 56,
-    height: 66,
-    child: Stack(
-      alignment: Alignment.topCenter,
-      children: [
-        const CircleAvatar(radius: 28, backgroundColor: Colors.white),
-        Positioned(top: 2, child: Avatar(person, size: 52)),
-        if (person.online)
-          Positioned(
-            bottom: 1,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: const Color(0x99000000),
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 3, vertical: 1),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    DesignIcon('discover_online_icon', size: 7),
-                    SizedBox(width: 2),
-                    Text(
-                      '在线',
-                      style: TextStyle(fontSize: 9, color: Colors.white),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-      ],
+  /// 在推荐封面上使用带白边的个人头像。
+  Widget _buildAvatar() => DecoratedBox(
+    decoration: const BoxDecoration(
+      shape: BoxShape.circle,
+      color: Colors.white,
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(2),
+      child: Avatar(person, size: 52),
     ),
   );
 

@@ -12,7 +12,6 @@ import 'package:flutter_ios_youbanliao2/features/content/data/model/entry_model.
 import 'package:flutter_ios_youbanliao2/features/moderation/presentation/widgets/content_actions_widget.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/data/model/profile_model.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/presentation/widgets/avatar_widget.dart';
-import 'package:flutter_ios_youbanliao2/features/profile/presentation/widgets/demo_badge_widget.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/presentation/widgets/person_actions_widget.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/presentation/widgets/person_gallery_widget.dart';
 import 'package:flutter_ios_youbanliao2/features/social/data/enum/reaction.dart';
@@ -49,8 +48,7 @@ class _PersonPageState extends ConsumerState<PersonPage> {
     if (state == null ||
         state.currentId == id ||
         state.profile(id) == null ||
-        state.has(Reaction.block, id) ||
-        state.has(Reaction.block, state.currentId ?? '', id)) {
+        state.isBlockedWith(id)) {
       return;
     }
     try {
@@ -66,7 +64,7 @@ class _PersonPageState extends ConsumerState<PersonPage> {
   Widget build(BuildContext context) {
     final state = ref.watch(communityProvider).value;
     final profile = state?.profile(id);
-    if (state == null || profile == null || state.has(Reaction.block, id)) {
+    if (state == null || profile == null || state.isBlockedWith(id)) {
       return const CommunityPage(title: '搭子资料', child: Empty('该资料已不可见'));
     }
     final followed = state.has(Reaction.follow, id);
@@ -111,7 +109,7 @@ class _PersonPageState extends ConsumerState<PersonPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 10,
                     children: [
-                      _buildIdentity(profile, state.hasDemoVerification(id)),
+                      _buildIdentity(profile),
                       if (profile.bio.isNotEmpty || profile.tags.isNotEmpty)
                         _buildPanel(
                           children: [
@@ -205,8 +203,8 @@ class _PersonPageState extends ConsumerState<PersonPage> {
     );
   }
 
-  /// 姓名、可约状态及认证信息分开呈现。
-  Widget _buildIdentity(Profile profile, bool demoVerified) {
+  /// 展示姓名、可约状态及所在城市。
+  Widget _buildIdentity(Profile profile) {
     final showcase = profile.showcase;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -215,33 +213,14 @@ class _PersonPageState extends ConsumerState<PersonPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    profile.name,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      height: 1.3,
-                      fontWeight: FontWeight.w600,
-                      color: ink,
-                    ),
-                  ),
-                  if (showcase?.verified == true)
-                    Semantics(
-                      label: '已认证',
-                      child: const SizedBox(
-                        width: 58,
-                        height: 19,
-                        child: Art(
-                          'profile_verified_badge.png',
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                    )
-                  else if (demoVerified)
-                    const DemoBadge(),
-                ],
+              child: Text(
+                profile.name,
+                style: const TextStyle(
+                  fontSize: 22,
+                  height: 1.3,
+                  fontWeight: FontWeight.w600,
+                  color: ink,
+                ),
               ),
             ),
             if (showcase?.availability.isNotEmpty == true)

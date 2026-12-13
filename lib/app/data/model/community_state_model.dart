@@ -90,23 +90,26 @@ class CommunityState {
   int count(Reaction kind, String target) =>
       links.where((link) => link.kind == kind && link.target == target).length;
 
-  bool hasDemoVerification(String profileId) => submissions.any(
-    (record) => record.author == profileId && record.target == 'verification',
-  );
+  /// 任意一方拉黑时，隐藏双方之间的内容与交互。
+  bool isBlockedWith(String peer, {String? viewer}) {
+    final account = viewer ?? currentId;
+    if (account == null) return false;
+    return has(Reaction.block, peer, account) ||
+        has(Reaction.block, account, peer);
+  }
 
   /// 倒序筛出可见的访客，排除双方任意一方的黑名单。
   Iterable<Contact> visitorsFor(String id) => submissions.reversed.where(
     (record) =>
         record.target == 'profile_visit:$id' &&
         profile(record.author) != null &&
-        !has(Reaction.block, record.author, id) &&
-        !has(Reaction.block, id, record.author),
+        !isBlockedWith(record.author, viewer: id),
   );
 
   /// 根据本地会话读取标记计算真实未读数。
   int unreadFrom(String peer) {
     final me = currentId;
-    if (me == null) return 0;
+    if (me == null || isBlockedWith(peer)) return 0;
     final marker = submissions.reversed
         .where(
           (record) =>
@@ -131,7 +134,7 @@ class CommunityState {
           : message.target == currentId
           ? message.author
           : null;
-      if (peer != null && !has(Reaction.block, peer)) {
+      if (peer != null && !isBlockedWith(peer)) {
         threads.putIfAbsent(peer, () => message);
       }
     }
@@ -140,7 +143,7 @@ class CommunityState {
 
   bool canSee(Entry entry) =>
       entry.owner == currentId ||
-      (!entry.private && !has(Reaction.block, entry.owner));
+      (!entry.private && !isBlockedWith(entry.owner));
 
   Json toJson() => {
     'version': jsonVersion,

@@ -60,8 +60,7 @@ class _EntryDetailState extends ConsumerState<EntryDetail> {
     final comments = state.comments
         .where(
           (value) =>
-              value.target == entry.id &&
-              !state.has(Reaction.block, value.author),
+              value.target == entry.id && !state.isBlockedWith(value.author),
         )
         .toList();
     if (activity) {

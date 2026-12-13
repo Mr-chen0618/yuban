@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_ios_youbanliao2/core/network/connectivity/network_state.dart';
 import 'package:flutter_ios_youbanliao2/core/network/offline_queue/offline_queue_state.dart';
 import 'package:flutter_ios_youbanliao2/core/network/providers/network_providers.dart';
@@ -27,6 +28,16 @@ void main() {
 
     await tester.pump();
 
-    expect(find.text('ExamplePage'), findsOneWidget);
+    final home = find.text('ExamplePage');
+    expect(home, findsOneWidget);
+
+    Navigator.of(tester.element(home)).pushNamed('/example');
+    await tester.pumpAndSettle();
+    expect(find.text('该页面不存在或已失效'), findsOneWidget);
+    expect(home, findsNothing);
+
+    Navigator.of(tester.element(find.text('页面不可用'))).pop();
+    await tester.pumpAndSettle();
+    expect(home, findsOneWidget);
   });
 }

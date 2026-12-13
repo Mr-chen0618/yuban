@@ -195,8 +195,7 @@ class DiskCommunityRepository implements CommunityRepository {
   void _requirePeer(CommunityState state, String id) {
     if (state.profile(id) == null ||
         _actor(state) == id ||
-        state.has(Reaction.block, id) ||
-        state.has(Reaction.block, _actor(state), id)) {
+        state.isBlockedWith(id)) {
       throw const FormatException('该用户当前不可联系');
     }
   }
@@ -274,6 +273,59 @@ class DiskCommunityRepository implements CommunityRepository {
   Future<CommunityState> signOut() =>
       _change((_, draft) => draft.currentId = null);
 
+  /// 一次提交删除身份和业务关系，孤立媒体交由持久化队列清理。
+  @override
+  Future<CommunityState> deleteLocalAccount(String profileId) {
+    final challenge = _loginChallenge;
+    return _change(
+      (state, draft) {
+        final actor = _actor(state);
+        if (actor != profileId) throw const FormatException('登录账号已变更');
+
+        final entryIds = {
+          for (final entry in state.entries)
+            if (entry.owner == actor) entry.id,
+        };
+        final relatedTopics = {
+          'profile_visit:$actor',
+          'conversation_read:$actor',
+          'report:$actor',
+          for (final id in entryIds) 'report:$id',
+        };
+        draft.currentId = null;
+        draft.profiles.removeWhere((record) => record.id == actor);
+        draft.entries.removeWhere((record) => entryIds.contains(record.id));
+        draft.links.removeWhere(
+          (record) =>
+              record.actor == actor ||
+              record.target == actor ||
+              entryIds.contains(record.target),
+        );
+        draft.comments.removeWhere(
+          (record) =>
+              record.author == actor || entryIds.contains(record.target),
+        );
+        draft.messages.removeWhere(
+          (record) => record.author == actor || record.target == actor,
+        );
+        draft.submissions.removeWhere(
+          (record) =>
+              record.author == actor || relatedTopics.contains(record.target),
+        );
+        draft.invitations.removeWhere(
+          (record) =>
+              record.sender == actor ||
+              record.recipient == actor ||
+              entryIds.contains(record.entry),
+        );
+      },
+      onCommitted: () {
+        // 忽略删除开始后新生成的登录挑战。
+        if (identical(_loginChallenge, challenge)) _loginChallenge = null;
+      },
+    );
+  }
+
   /// 保存当前用户可编辑的资料。
   @override
   Future<CommunityState> saveProfile(Profile profile) => _change((
@@ -284,24 +336,6 @@ class DiskCommunityRepository implements CommunityRepository {
     final rows = draft.profiles;
     final index = rows.indexWhere((row) => row.id == profile.id);
     rows[index] = profile.copyWith(name: _text(profile.name, 20));
-  });
-
-  /// 认证通过后只保存结果，不保存姓名和证件号。
-  @override
-  Future<CommunityState> verifyIdentity({
-    required String name,
-    required String idNumber,
-  }) => _change((state, draft) {
-    if (name.isEmpty || name.length > 20) {
-      throw const FormatException('请输入有效的姓名');
-    }
-    if (!RegExp(r'^\d{17}[0-9Xx]$').hasMatch(idNumber)) {
-      throw const FormatException('请输入有效的18位身份证号码');
-    }
-    final actor = _actor(state);
-    if (!state.hasDemoVerification(actor)) {
-      _addContact(draft.submissions, actor, 'verification', 'verified', 600);
-    }
   });
 
   @override

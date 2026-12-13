@@ -49,8 +49,8 @@ class _DiscoverViewState extends ConsumerState<DiscoverView> {
         .where(
           (profile) =>
               profile.id != state.currentId &&
-              profile.online &&
-              !state.has(Reaction.block, profile.id),
+              profile.name.isNotEmpty &&
+              !state.isBlockedWith(profile.id),
         )
         .toList();
     final isFeatured = _selection == 0;

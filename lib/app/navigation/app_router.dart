@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_ios_youbanliao2/features/content/presentation/pages/entry_detail_page.dart';
 import 'package:flutter_ios_youbanliao2/features/message/presentation/pages/chat_page.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/presentation/pages/person_page.dart';
+import 'package:flutter_ios_youbanliao2/shared/widgets/layout/community_scaffold_widget.dart';
 
-import '../../features/example/presentation/pages/example_page.dart';
 import 'app_navigator.dart';
-import 'route_names.dart';
 
 class AppRouter {
   const AppRouter._();
@@ -21,12 +20,13 @@ class AppRouter {
     if (name.startsWith('chat/')) {
       return _pageRoute(settings, ChatPage(name.substring(5)));
     }
-    switch (settings.name) {
-      case RouteNames.example:
-        return _pageRoute(settings, const ExamplePage());
-      default:
-        return _pageRoute(settings, const ExamplePage());
-    }
+    return _pageRoute(
+      settings,
+      const CommunityPage(
+        title: '页面不可用',
+        child: Center(child: Text('该页面不存在或已失效')),
+      ),
+    );
   }
 
   static PageRoute<T> _pageRoute<T>(RouteSettings settings, Widget page) {

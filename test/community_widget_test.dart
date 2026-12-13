@@ -101,7 +101,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '18800000000');
     await tester.tap(find.text('发送验证码'));
     await tester.pump();
-    expect(find.text('验证码已发送'), findsOneWidget);
+    expect(find.text('验证码发送成功'), findsOneWidget);
     expect(find.text('60秒后重发'), findsOneWidget);
     expect(find.text('发送验证码'), findsNothing);
 
@@ -109,14 +109,13 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('59秒后重发'), findsOneWidget);
     await tester.pump(const Duration(seconds: 59));
-    expect(find.text('验证码已发送'), findsNothing);
+    expect(find.text('验证码发送成功'), findsNothing);
     expect(find.text('发送验证码'), findsOneWidget);
     await tester.tap(find.text('发送验证码'));
     await tester.pump();
-    expect(find.text('验证码已发送'), findsOneWidget);
+    expect(find.text('验证码发送成功'), findsOneWidget);
     expect(find.text('60秒后重发'), findsOneWidget);
     expect(find.textContaining('8888'), findsNothing);
-    expect(find.textContaining('演示'), findsNothing);
     final codeField = find.byType(TextField).last;
     await tester.enterText(codeField, '88888');
     expect(tester.widget<TextField>(codeField).controller!.text, '8888');

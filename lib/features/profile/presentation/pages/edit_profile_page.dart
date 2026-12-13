@@ -10,19 +10,21 @@ import 'package:flutter_ios_youbanliao2/core/utils/display_date.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/presentation/pages/tags_page.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/presentation/pages/text_profile_editor_page.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/presentation/widgets/avatar_widget.dart';
+import 'package:flutter_ios_youbanliao2/shared/widgets/feedback/app_confirmation.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/feedback/app_toast.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/layout/community_scaffold_widget.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/layout/option_sheet_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// 编辑头像和基本资料。
+/// 编辑个人资料及管理个人账号。
 class EditProfilePage extends ConsumerWidget {
   const EditProfilePage({super.key});
 
   // 个人资料字段与标签。
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(communityProvider).value!.me!;
+    final profile = ref.watch(communityProvider).value?.me;
+    if (profile == null) return const SizedBox.shrink();
     return CommunityPage(
       title: '编辑资料',
       useTranslucentHeader: true,
@@ -167,9 +169,40 @@ class EditProfilePage extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: 22),
+          // 个人资料页提供账号删除入口；确认时说明实际删除范围。
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => _deleteAccount(context, ref, profile.id),
+              style: TextButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.error,
+              ),
+              child: const Text('删除账号'),
+            ),
+          ),
         ],
       ),
     );
+  }
+
+  /// 确认删除范围，成功提交后返回登录入口。
+  Future<void> _deleteAccount(
+    BuildContext context,
+    WidgetRef ref,
+    String profileId,
+  ) async {
+    final accepted = await confirmAction(
+      context,
+      '删除账号及此设备上的资料、发布内容和互动记录？此操作无法撤销。',
+      '确认删除',
+    );
+    if (accepted &&
+        context.mounted &&
+        await perform(ref, (repo) => repo.deleteLocalAccount(profileId)) &&
+        context.mounted) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
   }
 
   /// 保留头像上原稿的右下角编辑贴片及相册选择能力。

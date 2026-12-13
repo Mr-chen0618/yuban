@@ -8,6 +8,7 @@ import 'package:flutter_ios_youbanliao2/app/navigation/app_router.dart';
 import 'package:flutter_ios_youbanliao2/app/presentation/session_gate_page.dart';
 import 'package:flutter_ios_youbanliao2/features/activity/data/enum/invitation_status.dart';
 import 'package:flutter_ios_youbanliao2/features/social/data/enum/reaction.dart';
+import 'package:flutter_ios_youbanliao2/shared/widgets/layout/app_web_page.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -82,6 +83,61 @@ Future<void> cancelSelector(WidgetTester tester) async {
 void verify(String text) => expect(find.text(text), findsWidgets);
 
 void main() {
+  testWidgets('登录和设置在应用内打开相同的腾讯文档', (tester) async {
+    Future<void> checkDocument(String label, String title, String url) async {
+      await tap(tester, label);
+      final page = tester.widget<AppWebPage>(find.byType(AppWebPage));
+      expect(page.title, title);
+      expect(page.uri, Uri.parse(url));
+      await back(tester);
+      expect(find.byType(AppWebPage), findsNothing);
+    }
+
+    const privacy = 'https://docs.qq.com/doc/DYXVFTFdLakpkbm9z';
+    const agreement = 'https://docs.qq.com/doc/DYXp6TWZQQW5XVVB2';
+    await start(tester, phone: null);
+    await checkDocument('《隐私政策》', '隐私政策', privacy);
+    await checkDocument('《用户协议》', '用户协议', agreement);
+    expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await start(tester);
+    await tap(tester, '我的');
+    await tap(tester, '设置');
+    await checkDocument('隐私政策', '隐私政策', privacy);
+    await checkDocument('用户协议', '用户协议', agreement);
+  });
+
+  testWidgets('设置无删除入口，个人资料中确认删除后结束会话', (tester) async {
+    final fixture = await start(tester);
+    final account = fixture.scope.read(communityProvider).value!.currentId!;
+    await tap(tester, '我的');
+    await tap(tester, '设置');
+    expect(find.textContaining('删除'), findsNothing);
+    await back(tester);
+
+    await tap(tester, '编辑资料');
+    await tester.ensureVisible(find.text('删除账号'));
+    await tap(tester, '删除账号');
+    verify('删除账号及此设备上的资料、发布内容和互动记录？此操作无法撤销。');
+    await tap(tester, '取消');
+    expect(fixture.scope.read(communityProvider).value!.currentId, account);
+
+    await tester.runAsync(() async {
+      await tap(tester, '删除账号');
+      await tap(tester, '确认删除');
+      await fixture.scope
+          .read(communityProvider.notifier)
+          .run((repo) => repo.read());
+    });
+    await tester.pumpAndSettle();
+    verify('欢迎来到趣约聊');
+    expect(
+      fixture.scope.read(communityProvider).value!.profile(account),
+      isNull,
+    );
+  });
+
   testWidgets('登录与新用户资料画板的实际入口', (tester) async {
     await start(tester, phone: null);
     verify('欢迎来到趣约聊');
@@ -138,13 +194,14 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(375, 812));
     await tester.pumpAndSettle();
     await tap(tester, '附近搭子');
-    expect(find.widgetWithText(FilterChip, '在线'), findsNothing);
+    expect(find.textContaining('在线'), findsNothing);
+    expect(find.text('演示标记'), findsNothing);
     await tapWithPostFrameWrite(tester, '晚风寄信');
     verify('晚风寄信');
     verify('发消息');
     await tester.tap(find.byTooltip('更多').hitTestable());
     await tester.pumpAndSettle();
-    verify('举报');
+    expect(find.text('举报'), findsNothing);
     await tap(tester, '取消');
     await tapWithPostFrameWrite(tester, '发消息');
     verify('发起邀请');
@@ -194,6 +251,7 @@ void main() {
     await back(tester);
     await tap(tester, '发现');
     verify('推荐');
+    expect(find.textContaining('在线'), findsNothing);
     await tap(tester, '关注');
     await tap(tester, '广场');
     await tap(tester, '看完展，沿街慢慢走了一圈');
@@ -206,9 +264,12 @@ void main() {
     verify('选择可见范围');
   });
 
-  testWidgets('我的页面、资料编辑、设置及服务的实际入口', (tester) async {
+  testWidgets('我的页面、资料编辑和设置保留可用入口', (tester) async {
     await start(tester);
     await tap(tester, '我的');
+    expect(find.text('认证演示'), findsNothing);
+    expect(find.text('联系客服'), findsNothing);
+    expect(find.text('意见反馈'), findsNothing);
     await tap(tester, '编辑资料');
     for (final (entry, title, isSheet) in [
       ('昵称', '修改昵称', false),
@@ -233,21 +294,20 @@ void main() {
       ('我的收藏', '我的收藏'),
       ('设置', '设置与隐私'),
       ('黑名单', '黑名单'),
-      ('联系客服', '联系客服'),
       ('通知中心', '系统通知'),
-      ('查看认证 ›', '真人认证'),
     ]) {
       await tap(tester, entry);
       verify(title);
       if (entry == '设置') {
         expect(find.text('重置应用数据'), findsNothing);
+        expect(find.text('联系客服'), findsNothing);
+        expect(find.text('显示在线状态'), findsNothing);
+        verify('活动通知');
+        verify('在通知中心显示活动邀请结果');
         verify('退出登录');
       }
       await back(tester);
     }
-    await tap(tester, '意见反馈');
-    await tap(tester, '反馈类型');
-    verify('选择反馈类型');
   });
 
   testWidgets('邀请接受、消息发送、取消报名与重新读取联动', (tester) async {
@@ -327,32 +387,17 @@ void main() {
     verify('发消息');
   });
 
-  testWidgets('聊天更多菜单可举报和拉黑当前用户', (tester) async {
+  testWidgets('聊天更多菜单可拉黑用户且不显示未接通的举报', (tester) async {
     final fixture = await start(tester);
     await tap(tester, '消息');
     await tapWithPostFrameWrite(tester, '晚风寄信');
-    await tester.tap(find.byTooltip('更多').hitTestable());
-    await tester.pumpAndSettle();
-    await tap(tester, '举报');
-    verify('举报用户');
-    await tap(tester, '其他');
-    await tap(tester, '提交举报');
-    verify('举报用户');
-    await tester.enterText(find.byType(TextField), '测试报告的完整原因');
-    await tester.runAsync(() async {
-      await tester.tap(find.text('提交举报').hitTestable());
-      await fixture.scope
-          .read(communityProvider.notifier)
-          .run((repo) => repo.read());
-    });
-    await tester.pumpAndSettle();
-    verify('晚风寄信');
     await tester.runAsync(() async {
       await tester.tap(find.byTooltip('更多').hitTestable());
       await tester.pumpAndSettle();
+      expect(find.text('举报'), findsNothing);
       await tap(tester, '拉黑');
       verify('拉黑该用户？');
-      await tester.tap(find.text('拉黑').hitTestable());
+      await tap(tester, '拉黑');
       await fixture.scope
           .read(communityProvider.notifier)
           .run((repo) => repo.read());
@@ -366,8 +411,67 @@ void main() {
       ).read(),
     );
     expect(saved?.has(Reaction.block, 'breeze'), isTrue);
-    expect(saved?.submissions.last.target, 'report:breeze');
-    expect(saved?.submissions.last.text, '其他\n测试报告的完整原因');
+  });
+
+  testWidgets('被对方拉黑后隐藏附近资料、会话与互动通知', (tester) async {
+    final fixture = await start(tester);
+    final account = fixture.scope.read(communityProvider).value!.currentId!;
+    const peerPhone = '13900139000';
+    const peerName = '测试观察用户';
+    final peerLabel = find.byWidgetPredicate(
+      (widget) => widget is Text && widget.data == peerName,
+    );
+    const message = '屏蔽前的私信';
+    const comment = '屏蔽前的评论';
+    final peer = (await tester.runAsync(() async {
+      final state = await fixture.repo.signIn(peerPhone);
+      await fixture.repo.saveProfile(state.me!.copyWith(name: peerName));
+      await fixture.repo.sendMessage(account, message);
+      await fixture.repo.comment('review-coffee-notes', comment);
+      await fixture.scope
+          .read(communityProvider.notifier)
+          .run((_) => fixture.repo.signIn('18800000000'));
+      return state.currentId!;
+    }))!;
+    await tester.pumpAndSettle();
+
+    await tap(tester, '附近搭子');
+    await tester.enterText(find.byType(TextField), peerName);
+    await tester.pumpAndSettle();
+    expect(peerLabel, findsOneWidget);
+    await tap(tester, '消息');
+    verify(message);
+    await tap(tester, '互动消息');
+    verify(comment);
+
+    await tester.runAsync(() async {
+      await fixture.repo.signIn(peerPhone);
+      await fixture.repo.setReaction(Reaction.block, account, true);
+      await fixture.scope
+          .read(communityProvider.notifier)
+          .run((_) => fixture.repo.signIn('18800000000'));
+    });
+    await tester.pumpAndSettle();
+    verify('互动通知');
+    expect(find.text(comment), findsNothing);
+    await back(tester);
+    expect(find.text(message), findsNothing);
+
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    navigator.pushNamed('person/$peer');
+    await tester.pumpAndSettle();
+    verify('该资料已不可见');
+    await back(tester);
+    navigator.pushNamed('chat/$peer');
+    await tester.pumpAndSettle();
+    verify('该用户当前不可联系');
+    expect(peerLabel, findsNothing);
+    expect(find.byTooltip('更多'), findsNothing);
+    await back(tester);
+    await tap(tester, '首页');
+    await tester.enterText(find.byType(TextField), peerName);
+    await tester.pumpAndSettle();
+    expect(peerLabel, findsNothing);
   });
 
   testWidgets('访客入口显示其他本地账号真实访问并可打开其资料', (tester) async {

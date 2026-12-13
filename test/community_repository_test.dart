@@ -112,6 +112,81 @@ void main() {
     expect((await repository.signIn(phone)).me!.name, '迟遇');
   });
 
+  test('删除当前本地身份及双向关联，保留其他账号和种子内容', () async {
+    const localPhone = '13900139000';
+    const post = 'local-post';
+    const activity = 'local-activity';
+    final local = await repository.signIn(localPhone);
+    final account = local.currentId!;
+    final media = File('${file.parent.path}/media/local.jpg');
+    await media.create(recursive: true);
+    await repository.saveProfile(
+      local.me!.copyWith(name: '将删除的账号', photo: media.path),
+    );
+    await repository.saveEntry(
+      Entry(
+        id: post,
+        owner: account,
+        kind: EntryKind.post,
+        title: '动态',
+        body: '本地发布',
+        images: [media.path],
+      ),
+    );
+    await repository.saveEntry(
+      Entry(
+        id: activity,
+        owner: account,
+        kind: EntryKind.activity,
+        title: '活动',
+        body: '本地活动',
+      ),
+    );
+    final existing = (await repository.signIn(phone)).currentId!;
+    await repository.comment(post, '互动');
+    await repository.setReaction(Reaction.like, post, true);
+    await repository.recordProfileVisit(account);
+    await repository.sendMessage(account, '消息');
+    await repository.submit('report:$post', '需处理');
+    await repository.sendMessage('breeze', '保留');
+    await repository.signIn(localPhone);
+    await repository.markConversationRead(existing);
+    await repository.invite(activity, existing);
+    await expectLater(
+      repository.deleteLocalAccount(existing),
+      throwsFormatException,
+    );
+    await repository.deleteLocalAccount(account);
+
+    final fresh = DiskCommunityRepository(file, seed);
+    final saved = await fresh.read();
+    expect(saved.currentId, isNull);
+    expect(saved.profile(account), isNull);
+    expect(saved.profile(existing), isNotNull);
+    expect(saved.entry(post), isNull);
+    expect(saved.entry(activity), isNull);
+    expect(saved.entry('post-exhibit'), isNotNull);
+    expect(saved.comments.where((record) => record.target == post), isEmpty);
+    expect(saved.links.where((record) => record.target == post), isEmpty);
+    expect(
+      saved.invitations.where((record) => record.entry == activity),
+      isEmpty,
+    );
+    expect(saved.messages.where((record) => record.target == account), isEmpty);
+    expect(saved.messages.any((record) => record.text == '保留'), isTrue);
+    expect(
+      saved.submissions.where(
+        (record) =>
+            record.author == account ||
+            record.target == 'profile_visit:$account' ||
+            record.target == 'report:$post',
+      ),
+      isEmpty,
+    );
+    expect(await media.exists(), isFalse);
+    expect((await fresh.signIn(localPhone)).me!.name, isEmpty);
+  });
+
   test('活动报名、动态增删改查、评论、点赞、收藏和举报真实写盘', () async {
     final signed = await repository.signIn(phone);
     final actor = signed.currentId!;
@@ -221,6 +296,51 @@ void main() {
     expect(state.messages.last.text, '你好');
     expect(state.invitations.first.status, InvitationStatus.accepted);
     expect(state.invitations.last.recipient, 'moon');
+  });
+
+  test('单向拉黑对双方隐藏动态、会话和未读，解除后恢复', () async {
+    final account = (await repository.signIn(phone)).currentId!;
+    const otherPhone = '13900139000';
+    final other = (await repository.signIn(otherPhone)).currentId!;
+    await repository.sendMessage(account, '新消息');
+    await repository.saveEntry(
+      Entry(
+        id: 'other-post',
+        owner: other,
+        kind: EntryKind.post,
+        title: '另一位用户的动态',
+        body: '这是一条公开动态。',
+      ),
+    );
+
+    final before = await repository.signIn(phone);
+    expect(before.canSee(before.entry('other-post')!), isTrue);
+    expect(before.latestConversations, contains(other));
+    expect(before.unreadFrom(other), 1);
+    await repository.sendMessage(other, '回复');
+
+    final blocked = await repository.setReaction(Reaction.block, other, true);
+    expect(blocked.canSee(blocked.entry('other-post')!), isFalse);
+    expect(blocked.latestConversations, isNot(contains(other)));
+    expect(blocked.unreadFrom(other), 0);
+
+    final reverse = await repository.signIn(otherPhone);
+    expect(reverse.has(Reaction.block, account), isFalse);
+    expect(reverse.isBlockedWith(account), isTrue);
+    expect(reverse.canSee(reverse.entry('review-coffee-notes')!), isFalse);
+    expect(reverse.latestConversations, isNot(contains(account)));
+    expect(reverse.unreadFrom(account), 0);
+    await expectLater(
+      repository.comment('review-coffee-notes', '无法发送给对方'),
+      throwsFormatException,
+    );
+
+    await repository.signIn(phone);
+    await repository.setReaction(Reaction.block, other, false);
+    final restored = await repository.signIn(otherPhone);
+    expect(restored.canSee(restored.entry('review-coffee-notes')!), isTrue);
+    expect(restored.latestConversations, contains(account));
+    expect(restored.unreadFrom(account), 1);
   });
 
   test('限制私有内容、他人编辑与报名截止和名额', () async {

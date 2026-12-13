@@ -64,7 +64,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
               (person) =>
                   person.id != state.currentId &&
                   person.name.isNotEmpty &&
-                  !state.has(Reaction.block, person.id) &&
+                  !state.isBlockedWith(person.id) &&
                   person.city.startsWith(_city) &&
                   (_search.isEmpty ||
                       person.name.toLowerCase().contains(_search) ||
@@ -251,7 +251,6 @@ class _HomeViewState extends ConsumerState<HomeView> {
                   final profile = people[index];
                   return NearbyProfileCard(
                     profile: profile,
-                    demoVerified: state.hasDemoVerification(profile.id),
                     onOpen: () => openPerson(context, profile.id),
                     onInvite: () => openPage(context, InviteEditor(profile.id)),
                   );

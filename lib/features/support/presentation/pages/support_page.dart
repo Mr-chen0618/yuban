@@ -90,9 +90,10 @@ class _SupportPageState extends ConsumerState<SupportPage> {
                 const Text('反馈内容'),
               ] else
                 const Text(
-                  '联系人工客服',
+                  '本机咨询记录',
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
+              const Text('此表单仅在本设备保存。'),
               Field(
                 _details,
                 widget.feedback ? '请描述遇到的问题或建议' : '请描述需要帮助的问题',
@@ -115,7 +116,7 @@ class _SupportPageState extends ConsumerState<SupportPage> {
                     ),
                   ),
                   child: Text(
-                    widget.feedback ? '提交反馈' : '提交咨询',
+                    widget.feedback ? '保存反馈' : '保存咨询',
                     style: const TextStyle(
                       color: ink,
                       fontWeight: FontWeight.w600,

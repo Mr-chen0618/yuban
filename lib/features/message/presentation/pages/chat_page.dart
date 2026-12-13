@@ -12,7 +12,6 @@ import 'package:flutter_ios_youbanliao2/features/content/data/model/entry_model.
 import 'package:flutter_ios_youbanliao2/features/moderation/presentation/widgets/content_actions_widget.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/data/model/profile_model.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/presentation/widgets/avatar_widget.dart';
-import 'package:flutter_ios_youbanliao2/features/social/data/enum/reaction.dart';
 import 'package:flutter_ios_youbanliao2/shared/form/widgets/rounded_field_widget.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/feedback/empty_content_widget.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/gestures/app_tap_area.dart';
@@ -44,10 +43,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   Future<void> _markRead() async {
     if (!mounted) return;
     final state = ref.read(communityProvider).value;
-    if (state == null ||
-        state.unreadFrom(widget.peer) == 0 ||
-        state.has(Reaction.block, widget.peer) ||
-        state.has(Reaction.block, state.currentId ?? '', widget.peer)) {
+    if (state == null || state.unreadFrom(widget.peer) == 0) {
       return;
     }
     try {
@@ -99,9 +95,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final state = ref.watch(communityProvider).value!;
     final me = state.currentId;
     final peer = state.profile(widget.peer);
-    final blocked =
-        state.has(Reaction.block, widget.peer) ||
-        (me != null && state.has(Reaction.block, me, widget.peer));
+    final blocked = state.isBlockedWith(widget.peer);
     final messages = state.messages
         .where(
           (message) =>
@@ -167,7 +161,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 60),
                         child: Text(
-                          peer?.name ?? '会话',
+                          blocked ? '会话' : peer?.name ?? '会话',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -188,7 +182,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                           ),
                         ),
                       ),
-                      if (peer != null && peer.id != me)
+                      if (!blocked && peer != null && peer.id != me)
                         Positioned(
                           right: 16,
                           child: SizedBox.square(

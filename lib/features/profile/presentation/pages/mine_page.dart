@@ -9,10 +9,8 @@ import 'package:flutter_ios_youbanliao2/features/profile/presentation/pages/edit
 import 'package:flutter_ios_youbanliao2/features/profile/presentation/pages/my_entries_page.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/presentation/pages/relations_page.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/presentation/pages/settings_page.dart';
-import 'package:flutter_ios_youbanliao2/features/profile/presentation/pages/verification_page.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/presentation/widgets/avatar_widget.dart';
 import 'package:flutter_ios_youbanliao2/features/social/data/enum/reaction.dart';
-import 'package:flutter_ios_youbanliao2/features/support/presentation/pages/support_page.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/gestures/app_tap_area.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/images/figma_sprite_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,8 +23,6 @@ class MineView extends ConsumerWidget {
     ('我的活动', MyEntriesPage(EntriesView.activities), Offset(-10.72, -12.52)),
     ('我的动态', MyEntriesPage(EntriesView.posts), Offset(-62.02, -12.52)),
     ('设置', SettingsPage(), Offset(-112.59, -12.52)),
-    ('联系客服', SupportPage(), Offset(-164.55, -11.78)),
-    ('意见反馈', SupportPage(feedback: true), Offset(-9.56, -63.05)),
     ('黑名单', BlockedPage(), Offset(-61.54, -63.34)),
     ('我的收藏', MyEntriesPage(EntriesView.saved), Offset(-112.65, -64.34)),
     ('通知中心', NotificationPage(), Offset(-164.04, -62.76)),
@@ -36,13 +32,12 @@ class MineView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(communityProvider).value!;
     final me = state.me!;
-    final verified = state.hasDemoVerification(me.id);
     final followed = state.links
         .where(
           (link) =>
               link.kind == Reaction.follow &&
               link.actor == me.id &&
-              !state.has(Reaction.block, link.target),
+              !state.isBlockedWith(link.target),
         )
         .length;
     final followers = state.links
@@ -50,7 +45,7 @@ class MineView extends ConsumerWidget {
           (link) =>
               link.kind == Reaction.follow &&
               link.target == me.id &&
-              !state.has(Reaction.block, link.actor),
+              !state.isBlockedWith(link.actor),
         )
         .length;
     final friends = state.profiles
@@ -58,7 +53,7 @@ class MineView extends ConsumerWidget {
           (person) =>
               state.has(Reaction.follow, person.id) &&
               state.has(Reaction.follow, me.id, person.id) &&
-              !state.has(Reaction.block, person.id),
+              !state.isBlockedWith(person.id),
         )
         .length;
     return ListView(
@@ -135,46 +130,6 @@ class MineView extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 12),
-        _buildCard(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(13, 12, 13, 12),
-            child: AppTapArea(
-              onTap: () => openPage(context, const VerificationPage()),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 4,
-                      children: [
-                        const Text(
-                          '实名认证',
-                          style: TextStyle(
-                            color: ink,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          verified ? '已认证' : '尚未认证',
-                          style: const TextStyle(
-                            color: Color(0xff765c4d),
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  _buildAction(
-                    '查看认证 ›',
-                    () => openPage(context, const VerificationPage()),
-                    accessibleLabel: '查看认证',
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
         // 两行彩色功能图标使用原稿精灵图。
         _buildCard(
           child: Padding(
@@ -187,7 +142,7 @@ class MineView extends ConsumerWidget {
                     AppTapArea(
                       onTap: () => openPage(context, page, name: 'mine/$label'),
                       child: SizedBox(
-                        width: size.maxWidth / 4,
+                        width: size.maxWidth / 3,
                         child: Column(
                           spacing: 8,
                           children: [
@@ -224,12 +179,7 @@ class MineView extends ConsumerWidget {
   );
 
   /// 资料卡上的原稿渐变操作按钮。
-  Widget _buildAction(
-    String label,
-    VoidCallback onTap, {
-    String? accessibleLabel,
-  }) => Semantics(
-    label: accessibleLabel,
+  Widget _buildAction(String label, VoidCallback onTap) => Semantics(
     button: true,
     child: AppTapArea(
       onTap: onTap,

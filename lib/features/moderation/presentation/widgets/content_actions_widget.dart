@@ -6,10 +6,9 @@ import 'package:flutter_ios_youbanliao2/features/content/data/model/entry_model.
 import 'package:flutter_ios_youbanliao2/features/content/presentation/pages/entry_editor_page.dart';
 import 'package:flutter_ios_youbanliao2/features/social/data/enum/reaction.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/feedback/app_confirmation.dart';
-import 'package:flutter_ios_youbanliao2/features/moderation/presentation/pages/report_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// 按内容归属提供编辑、删除、拉黑和举报操作。
+/// 按内容归属提供编辑、删除和拉黑操作。
 Future<void> showMore(
   BuildContext context,
   WidgetRef ref, {
@@ -48,10 +47,6 @@ Future<void> showMore(
               ),
               onTap: () => Navigator.pop(context, 'block'),
             ),
-            ListTile(
-              title: const Text('举报', textAlign: TextAlign.center),
-              onTap: () => Navigator.pop(context, 'report'),
-            ),
           ],
           const SizedBox(
             height: 8,
@@ -83,10 +78,5 @@ Future<void> showMore(
         (r) => r.setReaction(Reaction.block, owner, true),
       );
       if (done && context.mounted) Navigator.pop(context);
-    case 'report':
-      await openPage(
-        context,
-        ReportPage(targetId: entry?.id ?? owner, isContent: entry != null),
-      );
   }
 }

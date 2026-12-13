@@ -8,7 +8,6 @@ import 'package:flutter_ios_youbanliao2/features/activity/presentation/pages/inv
 import 'notification_page.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/presentation/pages/profile_visitors_page.dart';
 import 'package:flutter_ios_youbanliao2/features/profile/presentation/widgets/avatar_widget.dart';
-import 'package:flutter_ios_youbanliao2/features/social/data/enum/reaction.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/feedback/empty_content_widget.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/gestures/app_tap_area.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/images/design_icon_widget.dart';
@@ -28,7 +27,7 @@ class MessagesView extends ConsumerWidget {
           (invite) =>
               invite.recipient == state.currentId &&
               invite.status == InvitationStatus.pending &&
-              !state.has(Reaction.block, invite.sender),
+              !state.isBlockedWith(invite.sender),
         )
         .length;
     return ListView(
