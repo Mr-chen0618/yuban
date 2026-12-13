@@ -52,6 +52,7 @@ class _DiscoverViewState extends ConsumerState<DiscoverView> {
               profile.name.isNotEmpty &&
               !state.isBlockedWith(profile.id),
         )
+        .take(1)
         .toList();
     final isFeatured = _selection == 0;
     return Stack(

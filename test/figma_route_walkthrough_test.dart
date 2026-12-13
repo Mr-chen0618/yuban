@@ -7,6 +7,7 @@ import 'package:flutter_ios_youbanliao2/app/di/community_provider.dart';
 import 'package:flutter_ios_youbanliao2/app/navigation/app_router.dart';
 import 'package:flutter_ios_youbanliao2/app/presentation/session_gate_page.dart';
 import 'package:flutter_ios_youbanliao2/features/activity/data/enum/invitation_status.dart';
+import 'package:flutter_ios_youbanliao2/features/moderation/presentation/pages/report_page.dart';
 import 'package:flutter_ios_youbanliao2/features/social/data/enum/reaction.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/layout/app_web_page.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -81,6 +82,21 @@ Future<void> cancelSelector(WidgetTester tester) async {
 }
 
 void verify(String text) => expect(find.text(text), findsWidgets);
+
+Future<void> openReport(
+  WidgetTester tester, {
+  required String targetId,
+  required bool isContent,
+}) async {
+  await tester.tap(find.byTooltip('更多').hitTestable());
+  await tester.pumpAndSettle();
+  verify('拉黑');
+  await tap(tester, '举报');
+  verify(isContent ? '举报内容' : '举报用户');
+  final report = tester.widget<ReportPage>(find.byType(ReportPage));
+  expect(report.targetId, targetId);
+  expect(report.isContent, isContent);
+}
 
 void main() {
   testWidgets('登录和设置在应用内打开相同的腾讯文档', (tester) async {
@@ -190,6 +206,8 @@ void main() {
     expect(tester.getTopLeft(activityTitle).dy, lessThan(titlePosition.dy));
     expect(tester.getTopLeft(backButton), backPosition);
     expect(tester.getTopLeft(moreButton), morePosition);
+    await openReport(tester, targetId: 'hike', isContent: true);
+    await back(tester);
     await tester.tap(backButton);
     await tester.binding.setSurfaceSize(const Size(375, 812));
     await tester.pumpAndSettle();
@@ -199,10 +217,8 @@ void main() {
     await tapWithPostFrameWrite(tester, '晚风寄信');
     verify('晚风寄信');
     verify('发消息');
-    await tester.tap(find.byTooltip('更多').hitTestable());
-    await tester.pumpAndSettle();
-    expect(find.text('举报'), findsNothing);
-    await tap(tester, '取消');
+    await openReport(tester, targetId: 'breeze', isContent: false);
+    await back(tester);
     await tapWithPostFrameWrite(tester, '发消息');
     verify('发起邀请');
     await tap(tester, '发起邀请');
@@ -251,11 +267,25 @@ void main() {
     await back(tester);
     await tap(tester, '发现');
     verify('推荐');
+    final recommendations = find.byType(PageView);
+    expect(
+      tester
+          .widget<PageView>(recommendations)
+          .childrenDelegate
+          .estimatedChildCount,
+      1,
+    );
+    verify('晚风寄信');
+    await tester.drag(recommendations, const Offset(0, -440));
+    await tester.pumpAndSettle();
+    verify('晚风寄信');
     expect(find.textContaining('在线'), findsNothing);
     await tap(tester, '关注');
     await tap(tester, '广场');
     await tap(tester, '看完展，沿街慢慢走了一圈');
     verify('看完展，沿街慢慢走了一圈');
+    await openReport(tester, targetId: 'post-exhibit', isContent: true);
+    await back(tester);
     await back(tester);
     await tester.tap(find.byTooltip('发布动态').hitTestable());
     await tester.pumpAndSettle();
@@ -387,14 +417,33 @@ void main() {
     verify('发消息');
   });
 
-  testWidgets('聊天更多菜单可拉黑用户且不显示未接通的举报', (tester) async {
+  testWidgets('聊天更多菜单可举报和拉黑用户', (tester) async {
     final fixture = await start(tester);
     await tap(tester, '消息');
     await tapWithPostFrameWrite(tester, '晚风寄信');
+    await openReport(tester, targetId: 'breeze', isContent: false);
+    await tap(tester, '其他');
+    await tap(tester, '提交举报');
+    verify('举报用户');
+    final withoutDetail = await tester.runAsync(fixture.repo.read);
+    expect(
+      withoutDetail!.submissions.any(
+        (record) => record.target == 'report:breeze',
+      ),
+      isFalse,
+    );
+    await tester.enterText(find.byType(TextField), '测试报告的完整原因');
+    await tester.runAsync(() async {
+      await tester.tap(find.text('提交举报').hitTestable());
+      await fixture.scope
+          .read(communityProvider.notifier)
+          .run((repo) => repo.read());
+    });
+    await tester.pumpAndSettle();
+    verify('晚风寄信');
     await tester.runAsync(() async {
       await tester.tap(find.byTooltip('更多').hitTestable());
       await tester.pumpAndSettle();
-      expect(find.text('举报'), findsNothing);
       await tap(tester, '拉黑');
       verify('拉黑该用户？');
       await tap(tester, '拉黑');
@@ -411,6 +460,8 @@ void main() {
       ).read(),
     );
     expect(saved?.has(Reaction.block, 'breeze'), isTrue);
+    expect(saved?.submissions.last.target, 'report:breeze');
+    expect(saved?.submissions.last.text, '其他\n测试报告的完整原因');
   });
 
   testWidgets('被对方拉黑后隐藏附近资料、会话与互动通知', (tester) async {
