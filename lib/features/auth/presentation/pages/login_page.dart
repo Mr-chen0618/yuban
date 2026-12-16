@@ -155,7 +155,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         ]),
         const SizedBox(height: 27),
         _buildLoginAction(
-          '登录',
+          _isSigningIn ? '登录中…' : '登录',
+          isLoading: _isSigningIn,
           _isBusy ? null : _login,
           height: 44,
           enabledLook: !_isBusy && _hasAgreed && _issuedFor != null,
@@ -234,6 +235,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       canSend ? _issue : null,
       height: 33,
       enabledLook: canSend,
+      isLoading: _isSendingCode,
     );
   }
 
@@ -243,8 +245,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     VoidCallback? action, {
     required double height,
     bool enabledLook = true,
+    bool isLoading = false,
   }) => Opacity(
-    opacity: enabledLook ? 1 : .48,
+    opacity: enabledLook || isLoading ? 1 : .48,
     child: Material(
       borderRadius: BorderRadius.circular(24),
       clipBehavior: Clip.antiAlias,
@@ -260,9 +263,26 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             height: height,
             padding: const EdgeInsets.symmetric(horizontal: 10),
             alignment: Alignment.center,
-            child: Text(
-              label,
-              style: TextStyle(color: ink, fontSize: height == 44 ? 14 : 12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 6,
+              children: [
+                if (isLoading)
+                  const SizedBox.square(
+                    dimension: 13,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: ink,
+                    ),
+                  ),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: ink,
+                    fontSize: height == 44 ? 14 : 12,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

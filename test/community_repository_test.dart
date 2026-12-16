@@ -101,6 +101,35 @@ void main() {
     expect(reopened.entries.where((row) => row.id == activity), hasLength(1));
   });
 
+  test('升级旧审核私信时移除旧示例并保留用户消息', () async {
+    final old = jsonDecode(await seed()) as Json;
+    old['version'] = 2;
+    final messages = old['messages'] as List;
+    messages.first['date'] = '';
+    messages.addAll([
+      {
+        'id': 'm4',
+        'author': 'mint',
+        'target': 'local-18800000000',
+        'text': '周五有网球局，报名不？',
+      },
+      {
+        'id': 'user-message',
+        'author': 'local-18800000000',
+        'target': 'mint',
+        'text': '用户后来发的消息',
+      },
+    ]);
+    await file.parent.create(recursive: true);
+    await file.writeAsString(jsonEncode(old));
+
+    final state = await repository.read();
+    expect(state.messages.any((message) => message.id == 'm4'), isFalse);
+    expect(state.messages.first.date, isNotEmpty);
+    expect(state.messages.last.text, '用户后来发的消息');
+    expect(jsonDecode(await file.readAsString())['version'], 3);
+  });
+
   test('首次初始化、重启保留和显式重置', () async {
     expect((await repository.read()).currentId, isNull);
     expect(await file.exists(), isTrue);
@@ -416,7 +445,7 @@ void main() {
 
   test('旧会话收到最新一条消息后置顶', () async {
     final snapshot = await repository.signIn(phone);
-    expect(snapshot.latestConversations.keys.first, 'designer');
+    expect(snapshot.latestConversations.keys, ['sunny', 'breeze']);
     await repository.sendMessage('breeze', '明天见');
     final reopened = await DiskCommunityRepository(file, seed).read();
     expect(reopened.latestConversations.keys.first, 'breeze');

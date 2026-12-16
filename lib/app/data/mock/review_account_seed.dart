@@ -52,4 +52,33 @@ abstract final class ReviewAccountSeed {
       ),
     );
   }
+
+  /// 缩减旧版内置私信并补时间，用户后来发送的消息继续保留。
+  static void upgradeMessages(
+    CommunityState state,
+    CommunityState seed,
+    CommunityTransactionDraft draft,
+  ) {
+    final owner = profileIdFor(state);
+    const removedSenders = {'m4': 'mint', 'm6': 'designer'};
+    final seedById = {for (final message in seed.messages) message.id: message};
+    draft.messages.removeWhere(
+      (message) =>
+          message.target == owner &&
+          removedSenders[message.id] == message.author,
+    );
+    for (final (index, message) in draft.messages.indexed) {
+      final original = seedById[message.id];
+      if (original == null ||
+          message.date.isNotEmpty ||
+          message.text != original.text) {
+        continue;
+      }
+      final author = original.author == _profileId ? owner : original.author;
+      final target = original.target == _profileId ? owner : original.target;
+      if (message.author == author && message.target == target) {
+        draft.messages[index] = message.copyWith(date: original.date);
+      }
+    }
+  }
 }

@@ -72,7 +72,7 @@ void main() {
     expect(refreshed.me?.online, isFalse);
     expect(refreshed.invitations.single.status, InvitationStatus.accepted);
     final data = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
-    expect(data['version'], 2);
+    expect(data['version'], 3);
     expect((data['entries'] as List).single['kind'], 'activity');
     expect((data['invitations'] as List).single['status'], 'accepted');
   });

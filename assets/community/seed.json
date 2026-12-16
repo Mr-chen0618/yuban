@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "profiles": [
     {
       "id": "breeze",
@@ -433,42 +433,28 @@
       "author": "breeze",
       "target": "local-18800000000",
       "text": "周六下午一起去看展吗？",
-      "date": ""
+      "date": "2026-12-12T14:06:00"
     },
     {
       "id": "m2",
       "author": "local-18800000000",
       "target": "breeze",
       "text": "可以呀，你想几点集合？",
-      "date": ""
+      "date": "2026-12-12T14:09:00"
     },
     {
       "id": "m3",
       "author": "breeze",
       "target": "local-18800000000",
       "text": "三点见，入口旁有咖啡店。",
-      "date": ""
-    },
-    {
-      "id": "m4",
-      "author": "mint",
-      "target": "local-18800000000",
-      "text": "周五有网球局，报名不？",
-      "date": ""
+      "date": "2026-12-12T14:12:00"
     },
     {
       "id": "m5",
       "author": "sunny",
       "target": "local-18800000000",
       "text": "这周有空不？去爬山啊",
-      "date": ""
-    },
-    {
-      "id": "m6",
-      "author": "designer",
-      "target": "local-18800000000",
-      "text": "看你偷偷报名了",
-      "date": ""
+      "date": "2026-12-13T10:24:00"
     }
   ],
   "invitations": [

@@ -22,12 +22,18 @@ import 'review_account_seed.dart';
 
 /// 串行提交跨业务磁盘快照和媒体清理记录。
 class DiskCommunityRepository implements CommunityRepository {
-  DiskCommunityRepository(this.file, this.loadSeed);
+  DiskCommunityRepository(
+    this.file,
+    this.loadSeed, {
+    this.authDelay = Duration.zero,
+  });
 
   static const _loginCode = '8888';
 
   ({String phone, DateTime expiresAt})? _loginChallenge;
 
+  /// 模拟验证码与登录请求的往返耗时。
+  final Duration authDelay;
   final File file;
   final Future<String> Function() loadSeed;
   late final AtomicJsonFile _storage = AtomicJsonFile(file);
@@ -46,7 +52,7 @@ class DiskCommunityRepository implements CommunityRepository {
       ];
       final version = json['version'];
       if (version is! int ||
-          (version != 1 && version != CommunityState.jsonVersion) ||
+          (version < 1 || version > CommunityState.jsonVersion) ||
           collections.any((key) => json[key] is! List)) {
         throw const FormatException();
       }
@@ -78,7 +84,9 @@ class DiskCommunityRepository implements CommunityRepository {
     );
     final upgradeReviewSeed =
         stored.version == 1 && ReviewAccountSeed.canUpgrade(state);
-    if (legacy.isNotEmpty || upgradeReviewSeed) {
+    final upgradeReviewMessages =
+        stored.version < 3 && ReviewAccountSeed.canUpgrade(state);
+    if (legacy.isNotEmpty || upgradeReviewSeed || upgradeReviewMessages) {
       final seed = _decode(await loadSeed()).state;
       final draft = CommunityTransactionDraft(state);
       for (final profile in legacy) {
@@ -91,6 +99,9 @@ class DiskCommunityRepository implements CommunityRepository {
       }
       if (upgradeReviewSeed) {
         ReviewAccountSeed.upgrade(state, seed, draft);
+      }
+      if (upgradeReviewMessages) {
+        ReviewAccountSeed.upgradeMessages(state, seed, draft);
       }
       state = draft.snapshot();
       // 记下本次种子升级，用户后续删除记录时不会再次补回。
@@ -213,6 +224,7 @@ class DiskCommunityRepository implements CommunityRepository {
     if (!InputValidator.isPhoneNumber(phone)) {
       throw const FormatException('请输入有效的手机号');
     }
+    if (authDelay > Duration.zero) await Future<void>.delayed(authDelay);
     _loginChallenge = (
       phone: phone,
       expiresAt: DateTime.now().add(const Duration(minutes: 5)),
@@ -221,7 +233,8 @@ class DiskCommunityRepository implements CommunityRepository {
 
   /// 校验当前挑战并写入登录会话。
   @override
-  Future<CommunityState> verifyLoginCode(String phone, String code) {
+  Future<CommunityState> verifyLoginCode(String phone, String code) async {
+    if (authDelay > Duration.zero) await Future<void>.delayed(authDelay);
     ({String phone, DateTime expiresAt})? accepted;
     return _change(
       (state, draft) {

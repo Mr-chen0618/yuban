@@ -122,6 +122,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                 message.text,
                 message.author == me,
                 message.author == me ? state.me : peer,
+                time: DateTime.tryParse(message.date),
               ),
             ),
           for (final (index, invitation) in invitations.indexed)
@@ -215,7 +216,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 8),
                                 child: Text(
-                                  readableDate(messages.first.date),
+                                  readableDate(
+                                    messages.first.date,
+                                    dateOnly: true,
+                                  ),
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
                                     color: muted,
@@ -296,20 +300,41 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   }
 
   /// 双方对话气泡按时间从上到下排列。
-  Widget _buildBubble(String text, bool own, Profile? author) => Row(
+  Widget _buildBubble(
+    String text,
+    bool own,
+    Profile? author, {
+    DateTime? time,
+  }) => Row(
     mainAxisAlignment: own ? MainAxisAlignment.end : MainAxisAlignment.start,
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: 7,
     children: [
       if (!own) Avatar(author, size: 30),
       Flexible(
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: own ? const Color(0xffd8f9e9) : Colors.white,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Text(text, style: const TextStyle(color: ink, fontSize: 14)),
+        child: Column(
+          crossAxisAlignment: own
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
+          spacing: 4,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: own ? const Color(0xffd8f9e9) : Colors.white,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Text(
+                text,
+                style: const TextStyle(color: ink, fontSize: 14),
+              ),
+            ),
+            if (time != null)
+              Text(
+                TimeOfDay.fromDateTime(time).format(context),
+                style: const TextStyle(color: muted, fontSize: 10),
+              ),
+          ],
         ),
       ),
       if (own) Avatar(author, size: 30),

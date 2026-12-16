@@ -15,6 +15,7 @@ final communityRepositoryProvider = FutureProvider<CommunityRepository>((
   return DiskCommunityRepository(
     File('${directory.path}/community/state.json'),
     () => rootBundle.loadString('assets/community/seed.json'),
+    authDelay: const Duration(milliseconds: 750),
   );
 });
 

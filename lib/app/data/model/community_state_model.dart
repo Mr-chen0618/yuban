@@ -8,7 +8,7 @@ import 'package:flutter_ios_youbanliao2/features/social/data/model/link_model.da
 
 /// 应用业务共享的不可变快照。
 class CommunityState {
-  static const jsonVersion = 2;
+  static const jsonVersion = 3;
 
   CommunityState({
     required this.currentId,
