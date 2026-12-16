@@ -95,6 +95,7 @@ dependencies:
     path: "packages/flutter_ume/kits/flutter_ume_kit_perf"
   flutter_ume_kit_channel_monitor:
     path: "packages/flutter_ume/kits/flutter_ume_kit_channel_monitor"
+  video_player: ^2.10.1
 
 dev_dependencies:
   flutter_test:
@@ -117,6 +118,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/community/
+    - assets/discover/
+
 
   # To add assets to your application, add an assets section, like this:
   # assets:

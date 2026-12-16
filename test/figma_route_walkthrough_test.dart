@@ -268,18 +268,12 @@ void main() {
     await tap(tester, '发现');
     verify('推荐');
     final recommendations = find.byType(PageView);
-    expect(
-      tester
-          .widget<PageView>(recommendations)
-          .childrenDelegate
-          .estimatedChildCount,
-      1,
-    );
-    verify('晚风寄信');
+    final videoFeed = tester.widget<PageView>(recommendations);
+    expect(videoFeed.childrenDelegate.estimatedChildCount, 6);
+    expect(videoFeed.controller!.page, 0);
     await tester.drag(recommendations, const Offset(0, -440));
     await tester.pumpAndSettle();
-    verify('晚风寄信');
-    expect(find.textContaining('在线'), findsNothing);
+    expect(videoFeed.controller!.page, 1);
     await tap(tester, '关注');
     await tap(tester, '广场');
     await tap(tester, '看完展，沿街慢慢走了一圈');

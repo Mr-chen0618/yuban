@@ -208,6 +208,7 @@ class _AppTextFieldState extends State<AppTextField> {
         textAlign: widget.textAlign ?? TextAlign.start,
         decoration: decoration,
         onTap: widget.onTap,
+        onTapOutside: (_) => _focusNode.unfocus(),
         onChanged: widget.onChanged,
       );
     }
@@ -270,9 +271,7 @@ class _AppTextFieldState extends State<AppTextField> {
           inputFormatters: widget.formatter,
           onSaved: widget.onSaved,
           onEditingComplete: widget.onEditingComplete,
-          onTapOutside: (event) {
-            FocusManager.instance.primaryFocus?.unfocus();
-          },
+          onTapOutside: (_) => _focusNode.unfocus(),
           onChanged: widget.onChanged,
         ),
       ),

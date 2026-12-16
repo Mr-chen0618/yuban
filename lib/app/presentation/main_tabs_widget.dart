@@ -35,11 +35,11 @@ class _CommunityTabsState extends State<CommunityTabs> {
           bottom: false,
           child: IndexedStack(
             index: _index,
-            children: const [
-              HomeView(),
-              DiscoverView(),
-              MessagesView(),
-              MineView(),
+            children: [
+              const HomeView(),
+              DiscoverView(isActive: _index == 1),
+              const MessagesView(),
+              const MineView(),
             ],
           ),
         ),

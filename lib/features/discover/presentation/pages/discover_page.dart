@@ -18,17 +18,38 @@ import 'package:flutter_ios_youbanliao2/shared/widgets/layout/refreshable_feed_w
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../widgets/recommended_person_widget.dart';
+import '../widgets/recommended_video_widget.dart';
 
 /// 展示推荐、广场和关注内容。
 class DiscoverView extends ConsumerStatefulWidget {
-  const DiscoverView({super.key});
+  const DiscoverView({super.key, required this.isActive});
+
+  final bool isActive;
   @override
   ConsumerState<DiscoverView> createState() => _DiscoverViewState();
 }
 
 /// 保留发现页面的当前筛选项。
 class _DiscoverViewState extends ConsumerState<DiscoverView> {
+  // 视频顺序与模拟用户一一对应。
+  static const _videoAuthors = [
+    ('breeze', ''),
+    ('moon', ''),
+    ('poetry', ''),
+    ('hill', ''),
+    ('mint', '最近在找周末咖啡搭子，喜欢沿着街边小店慢慢逛。'),
+    ('designer', '白天做设计，周末带相机出去走走。想找人一起看展。'),
+  ];
+
   int _selection = 0;
+  int _videoIndex = 0;
+  final _videoPages = PageController();
+
+  @override
+  void dispose() {
+    _videoPages.dispose();
+    super.dispose();
+  }
 
   /// 通过现有 Repository 重新读取社区数据。
   Future<bool> _refresh() => perform(ref, (repository) => repository.read());
@@ -45,40 +66,42 @@ class _DiscoverViewState extends ConsumerState<DiscoverView> {
               (_selection != 2 || state.has(Reaction.follow, item.owner)),
         )
         .toList();
-    final people = state.profiles
-        .where(
-          (profile) =>
-              profile.id != state.currentId &&
-              profile.name.isNotEmpty &&
-              !state.isBlockedWith(profile.id),
-        )
-        .take(1)
-        .toList();
+    final recommendations = [
+      for (final (index, (id, bio)) in _videoAuthors.indexed)
+        if (state.profile(id) case final person?
+            when person.id != state.currentId && !state.isBlockedWith(id))
+          (index, person.bio.isEmpty ? person.copyWith(bio: bio) : person),
+    ];
     final isFeatured = _selection == 0;
+    final canPlay =
+        widget.isActive && (ModalRoute.isCurrentOf(context) ?? true);
     return Stack(
       fit: StackFit.expand,
       children: [
-        // 推荐使用全幅背景，广场与关注采用原稿两列瀑布卡片。
+        // 推荐视频全幅上下切换，广场与关注保留两列卡片。
         if (isFeatured)
-          RefreshableFeed(
-            key: const ValueKey('featured'),
-            itemCount: people.length,
-            onRefresh: _refresh,
-            empty: const Empty('暂无搭子推荐'),
-            refreshEdgeOffset: 52,
-            builder: (context, visibleCount) => PageView.builder(
+          if (recommendations.isEmpty)
+            const Empty('暂无搭子推荐')
+          else
+            PageView.builder(
+              controller: _videoPages,
               scrollDirection: Axis.vertical,
-              physics: const AlwaysScrollableScrollPhysics(),
-              itemCount: visibleCount,
+              itemCount: recommendations.length,
+              onPageChanged: (index) => setState(() => _videoIndex = index),
               itemBuilder: (context, index) {
-                final person = people[index];
+                final (videoIndex, person) = recommendations[index];
                 final followed = state.has(Reaction.follow, person.id);
                 return RecommendedPerson(
                   key: ValueKey(person.id),
                   person: person,
-                  cover: person.id == 'breeze'
-                      ? 'discover_recommendation_cover.png'
-                      : person.photo,
+                  background: RecommendedVideo(
+                    assetPath:
+                        'assets/discover/recommendation_${videoIndex + 1}',
+                    isActive:
+                        canPlay &&
+                        index ==
+                            _videoIndex.clamp(0, recommendations.length - 1),
+                  ),
                   followed: followed,
                   onLike: () => perform(
                     ref,
@@ -88,8 +111,7 @@ class _DiscoverViewState extends ConsumerState<DiscoverView> {
                   onOpen: () => openPerson(context, person.id),
                 );
               },
-            ),
-          )
+            )
         else
           Padding(
             padding: const EdgeInsets.only(top: 52),

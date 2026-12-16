@@ -28,4 +28,27 @@ void main() {
     expect(field.controller.text, 'second');
     expect(field.focusNode, same(secondFocus));
   });
+
+  testWidgets('点击输入框外的空白区域时关闭软键盘', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              AppTextField(inputDecoration: InputDecoration()),
+              Expanded(child: SizedBox.expand()),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await tester.tapAt(const Offset(100, 200));
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
 }
