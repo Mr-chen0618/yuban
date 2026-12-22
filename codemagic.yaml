@@ -49,7 +49,7 @@ workflows:
           include: true
     environment:
       flutter: "3.35.7"
-      xcode: "27.3"
+      xcode: "26.6"
       cocoapods: default
       ios_signing:
         distribution_type: app_store
