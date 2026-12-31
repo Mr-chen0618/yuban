@@ -14,6 +14,8 @@
 
 ## 画板与入口台账
 
+游客进入首页和发现的推荐、广场，可查看公开活动、动态和资料。消息、我的、关注及详情中的账号操作共用登录路由。登录页复用 `AppNavigator` 转场和系统返回，取消后保留列表与筛选。游客评论输入入口直接打开登录页。Widget 回归覆盖游客首页、发现、详情和账号操作、登录后进入目标 Tab，以及新账号从活动详情进入资料完善。
+
 | Figma 节点 | 画板含义 | 当前 Flutter 入口与核对 |
 | --- | --- | --- |
 | [4252:15754](https://www.figma.com/design/sZdTOBC0a94JYUYKgAJr8e?node-id=4252-15754) | 此刻有局 | 首页活动网格；核对分类、搜索、发布和报名 |
@@ -25,7 +27,7 @@
 | [4359:15706](https://www.figma.com/design/sZdTOBC0a94JYUYKgAJr8e?node-id=4359-15706) | 晚风寄信会话 | 搭子资料 → 发消息、消息列表、活动咨询 |
 | [4359:16049](https://www.figma.com/design/sZdTOBC0a94JYUYKgAJr8e?node-id=4359-16049) | 我的 | 我的 Tab；核对个人功能矩阵与图标 |
 | [4359:16155](https://www.figma.com/design/sZdTOBC0a94JYUYKgAJr8e?node-id=4359-16155) | 编辑资料 | 我的 → 编辑资料 |
-| [4359:16643](https://www.figma.com/design/sZdTOBC0a94JYUYKgAJr8e?node-id=4359-16643) | 手机号登录 | 未登录入口；显示本地演示验证码 |
+| [4359:16643](https://www.figma.com/design/sZdTOBC0a94JYUYKgAJr8e?node-id=4359-16643) | 手机号登录 | 游客从消息、我的或需要账号的操作进入；返回时保留浏览位置 |
 | [4359:16689](https://www.figma.com/design/sZdTOBC0a94JYUYKgAJr8e?node-id=4359-16689) | 完善资料 | 新账号登录；核对进入与返回登录 |
 | [4359:16938](https://www.figma.com/design/sZdTOBC0a94JYUYKgAJr8e?node-id=4359-16938) | 修改昵称 | 编辑资料 → 昵称 |
 | [4359:16964](https://www.figma.com/design/sZdTOBC0a94JYUYKgAJr8e?node-id=4359-16964) | 修改简介 | 编辑资料 → 简介 |

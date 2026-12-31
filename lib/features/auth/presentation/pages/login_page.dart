@@ -1,3 +1,4 @@
+import 'package:flutter_ios_youbanliao2/shared/widgets/feedback/loading_overlay.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -54,7 +55,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       final repositoryFuture = ref.read(communityRepositoryProvider.future);
       final repository =
           ref.read(communityRepositoryProvider).value ?? await repositoryFuture;
-      await repository.requestLoginCode(number);
+      if (!mounted) return;
+      await LoadingOverlay.during(
+        context,
+        () => repository.requestLoginCode(number),
+        label: '正在发送验证码…',
+      );
       if (!mounted) return;
       setState(() {
         _issuedFor = number;
@@ -101,16 +107,39 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       return;
     }
     setState(() => _isSigningIn = true);
-    await perform(ref, (repository) => repository.verifyLoginCode(phone, code));
-    if (mounted) setState(() => _isSigningIn = false);
+    try {
+      final signedIn = await perform(
+        ref,
+        (repository) => repository.verifyLoginCode(phone, code),
+        loadingLabel: '正在登录…',
+      );
+      if (signedIn) {
+        AppToast.show('登录成功');
+        if (mounted && ModalRoute.isCurrentOf(context) == true) {
+          final navigator = Navigator.of(context);
+          // 新账号的资料流程在根页面，先关闭其上的公开详情。
+          if (ref.read(communityProvider).value?.me?.name.isEmpty == true) {
+            navigator.popUntil((route) => route.isFirst);
+          } else {
+            navigator.pop(true);
+          }
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _isSigningIn = false);
+    }
   }
 
-  // 登录表单与协议入口。
   @override
-  Widget build(BuildContext context) => CommunityPage(
+  Widget build(BuildContext context) =>
+      PopScope(canPop: !_isSigningIn, child: _buildForm(context));
+
+  /// 登录表单与协议入口。
+  Widget _buildForm(BuildContext context) => CommunityPage(
     child: ListView(
-      padding: const EdgeInsets.fromLTRB(23, 48, 23, 24),
+      padding: const EdgeInsets.fromLTRB(23, 4, 23, 24),
       children: [
+        const Align(alignment: Alignment.centerLeft, child: BackButton()),
         const Text(
           'Hello',
           style: TextStyle(

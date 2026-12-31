@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_ios_youbanliao2/app/di/community_provider.dart';
 import 'package:flutter_ios_youbanliao2/app/navigation/entity_routes.dart';
+import 'package:flutter_ios_youbanliao2/app/navigation/login_access.dart';
 import 'package:flutter_ios_youbanliao2/app/navigation/open_page.dart';
 import 'package:flutter_ios_youbanliao2/app/presentation/perform_action.dart';
 import 'package:flutter_ios_youbanliao2/app/theme/community_colors.dart';
@@ -41,7 +42,8 @@ class _HomeViewState extends ConsumerState<HomeView> {
   }
 
   /// 通过现有 Repository 重新读取社区数据。
-  Future<bool> _refresh() => perform(ref, (repository) => repository.read());
+  Future<bool> _refresh() =>
+      perform(ref, (repository) => repository.read(), loadingLabel: null);
 
   // 活动筛选及附近搭子列表。
   @override
@@ -188,7 +190,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
                           count: state.count(Reaction.join, entry.id),
                           join: entry.owner == state.currentId
                               ? null
-                              : () => perform(
+                              : () => performWithLogin(
                                   ref,
                                   (r) => r.setReaction(
                                     Reaction.join,
@@ -212,9 +214,12 @@ class _HomeViewState extends ConsumerState<HomeView> {
                     ),
                     child: InkWell(
                       customBorder: const CircleBorder(),
-                      onTap: () => openPage(
-                        context,
-                        const EntryEditor(EntryKind.activity),
+                      onTap: () => runWithLogin(
+                        ref,
+                        () => openPage(
+                          context,
+                          const EntryEditor(EntryKind.activity),
+                        ),
                       ),
                       child: const SizedBox.square(
                         dimension: 49,
@@ -252,7 +257,10 @@ class _HomeViewState extends ConsumerState<HomeView> {
                   return NearbyProfileCard(
                     profile: profile,
                     onOpen: () => openPerson(context, profile.id),
-                    onInvite: () => openPage(context, InviteEditor(profile.id)),
+                    onInvite: () => runWithLogin(
+                      ref,
+                      () => openPage(context, InviteEditor(profile.id)),
+                    ),
                   );
                 },
               ),

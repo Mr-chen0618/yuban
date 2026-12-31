@@ -26,6 +26,7 @@ class PostDetailView extends StatelessWidget {
     required this.onMore,
     required this.onLike,
     required this.onSave,
+    this.onCommentTap,
     this.onSend,
     this.onAuthor,
     this.onFollow,
@@ -44,6 +45,7 @@ class PostDetailView extends StatelessWidget {
   final VoidCallback onMore;
   final VoidCallback onLike;
   final VoidCallback onSave;
+  final VoidCallback? onCommentTap;
   final VoidCallback? onSend;
   final VoidCallback? onAuthor;
   final VoidCallback? onFollow;
@@ -208,6 +210,8 @@ class PostDetailView extends StatelessWidget {
                   child: AppTextField(
                     controller: commentInput,
                     maxLength: 200,
+                    readOnly: onCommentTap != null,
+                    onTap: onCommentTap,
                     inputStyle: const TextStyle(color: ink, fontSize: 14),
                     inputDecoration: InputDecoration(
                       filled: true,

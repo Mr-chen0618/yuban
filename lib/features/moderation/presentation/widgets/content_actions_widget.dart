@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_ios_youbanliao2/app/di/community_provider.dart';
+import 'package:flutter_ios_youbanliao2/app/navigation/login_access.dart';
 import 'package:flutter_ios_youbanliao2/app/navigation/open_page.dart';
 import 'package:flutter_ios_youbanliao2/app/presentation/perform_action.dart';
 import 'package:flutter_ios_youbanliao2/features/content/data/model/entry_model.dart';
@@ -16,6 +17,7 @@ Future<void> showMore(
   required String owner,
   Entry? entry,
 }) async {
+  if (!requireLogin(ref)) return;
   final state = ref.read(communityProvider).value;
   if (state == null) return;
   final mine = state.currentId == owner;

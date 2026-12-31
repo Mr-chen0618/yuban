@@ -3,14 +3,13 @@ import 'package:flutter_ios_youbanliao2/app/di/community_provider.dart';
 import 'package:flutter_ios_youbanliao2/app/presentation/main_tabs_widget.dart';
 import 'package:flutter_ios_youbanliao2/app/presentation/perform_action.dart';
 import 'package:flutter_ios_youbanliao2/app/theme/community_colors.dart';
-import 'package:flutter_ios_youbanliao2/features/auth/presentation/pages/login_page.dart';
 import 'package:flutter_ios_youbanliao2/features/auth/presentation/pages/onboarding_page.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/feedback/app_confirmation.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/gestures/primary_button_widget.dart';
 import 'package:flutter_ios_youbanliao2/shared/widgets/layout/community_scaffold_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// 根据会话状态选择登录、完善资料或主界面。
+/// 游客和已登录用户共用主界面，新账号先完成资料。
 class CommunityHome extends ConsumerWidget {
   const CommunityHome({super.key});
 
@@ -20,9 +19,10 @@ class CommunityHome extends ConsumerWidget {
       .when(
         data: (data) {
           final profile = data.me;
-          if (profile == null) return const LoginPage();
-          if (profile.name.isEmpty) return OnboardingPage(profile);
-          return CommunityTabs(key: ValueKey(profile.id));
+          if (profile != null && profile.name.isEmpty) {
+            return OnboardingPage(profile);
+          }
+          return CommunityTabs(isSignedIn: profile != null);
         },
         error: (error, _) => CommunityPage(
           child: Center(

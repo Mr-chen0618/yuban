@@ -10,7 +10,7 @@ workflows:
         - pattern: main
           include: true
     environment:
-      flutter: "3.35.7"
+      flutter: "3.44.0"
       xcode: "26.1"
       cocoapods: default
       ios_signing:
@@ -48,7 +48,7 @@ workflows:
         - pattern: ios_release
           include: true
     environment:
-      flutter: "3.35.7"
+      flutter: "3.44.0"
       xcode: "26.1"
       cocoapods: default
       ios_signing:

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_ios_youbanliao2/app/navigation/login_access.dart';
 import 'package:flutter_ios_youbanliao2/app/presentation/perform_action.dart';
 import 'package:flutter_ios_youbanliao2/app/theme/community_colors.dart';
 import 'package:flutter_ios_youbanliao2/core/storage/local_media_service.dart';
@@ -89,6 +90,15 @@ class _OnboardingState extends ConsumerState<OnboardingPage> {
     if (mounted && selected != null) setState(() => _gender = selected);
   }
 
+  /// 中止完善资料并返回登录入口，仍可从登录页返回游客首页。
+  Future<void> _returnToLogin() async {
+    final navigator = Navigator.of(context);
+    if (await perform(ref, (repository) => repository.signOut()) &&
+        navigator.mounted) {
+      await openLogin(navigator.context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => CommunityPage(
     child: ListView(
@@ -101,7 +111,7 @@ class _OnboardingState extends ConsumerState<OnboardingPage> {
             alignment: Alignment.centerLeft,
             padding: EdgeInsets.zero,
             tooltip: '返回登录',
-            onPressed: _isBusy ? null : () => perform(ref, (r) => r.signOut()),
+            onPressed: _isBusy ? null : _returnToLogin,
             icon: const DesignIcon('auth_onboarding_back_icon', size: 20),
           ),
         ),

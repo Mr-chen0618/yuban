@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_ios_youbanliao2/app/di/community_provider.dart';
 import 'package:flutter_ios_youbanliao2/app/navigation/entity_routes.dart';
+import 'package:flutter_ios_youbanliao2/app/navigation/login_access.dart';
 import 'package:flutter_ios_youbanliao2/app/navigation/open_page.dart';
 import 'package:flutter_ios_youbanliao2/app/presentation/perform_action.dart';
 import 'package:flutter_ios_youbanliao2/features/content/data/enum/entry_kind.dart';
@@ -35,7 +36,9 @@ class _EntryDetailState extends ConsumerState<EntryDetail> {
 
   /// 提交当前操作并等待落盘。
   Future<void> _send() async {
-    if (_isSending || _comment.text.trim().isEmpty) return;
+    if (_isSending || !requireLogin(ref) || _comment.text.trim().isEmpty) {
+      return;
+    }
     setState(() => _isSending = true);
     final done = await perform(ref, (r) => r.comment(widget.id, _comment.text));
     if (!mounted) return;
@@ -75,7 +78,7 @@ class _EntryDetailState extends ConsumerState<EntryDetail> {
             : joined
             ? '取消报名'
             : '报名',
-        onSave: () => perform(
+        onSave: () => performWithLogin(
           ref,
           (repo) => repo.setReaction(Reaction.save, entry.id, !saved),
         ),
@@ -83,12 +86,14 @@ class _EntryDetailState extends ConsumerState<EntryDetail> {
         onAuthor: author == null || mine
             ? null
             : () => openPerson(context, entry.owner),
-        onChat: mine ? null : () => openChat(context, entry.owner),
+        onChat: mine
+            ? null
+            : () => runWithLogin(ref, () => openChat(context, entry.owner)),
         onRegister: mine
             ? () => openPage(context, EntryEditor(entry.kind, entry: entry))
             : entry.completed
             ? null
-            : () => perform(
+            : () => performWithLogin(
                 ref,
                 (repo) => repo.setReaction(Reaction.join, entry.id, !joined),
               ),
@@ -105,12 +110,13 @@ class _EntryDetailState extends ConsumerState<EntryDetail> {
       likeCount: state.count(Reaction.like, entry.id),
       saved: saved,
       following: following,
+      onCommentTap: state.me == null ? () => requireLogin(ref) : null,
       onMore: () => showMore(context, ref, entry: entry, owner: entry.owner),
-      onLike: () => perform(
+      onLike: () => performWithLogin(
         ref,
         (repo) => repo.setReaction(Reaction.like, entry.id, !liked),
       ),
-      onSave: () => perform(
+      onSave: () => performWithLogin(
         ref,
         (repo) => repo.setReaction(Reaction.save, entry.id, !saved),
       ),
@@ -120,7 +126,7 @@ class _EntryDetailState extends ConsumerState<EntryDetail> {
           : () => openPerson(context, author.id),
       onFollow: mine || author == null
           ? null
-          : () => perform(
+          : () => performWithLogin(
               ref,
               (repo) =>
                   repo.setReaction(Reaction.follow, author.id, !following),

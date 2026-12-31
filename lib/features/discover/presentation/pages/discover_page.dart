@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_ios_youbanliao2/app/di/community_provider.dart';
 import 'package:flutter_ios_youbanliao2/app/navigation/entity_routes.dart';
+import 'package:flutter_ios_youbanliao2/app/navigation/login_access.dart';
 import 'package:flutter_ios_youbanliao2/app/navigation/open_page.dart';
 import 'package:flutter_ios_youbanliao2/app/presentation/perform_action.dart';
 import 'package:flutter_ios_youbanliao2/app/theme/community_colors.dart';
@@ -31,6 +32,9 @@ class DiscoverView extends ConsumerStatefulWidget {
 
 /// 保留发现页面的当前筛选项。
 class _DiscoverViewState extends ConsumerState<DiscoverView> {
+  static const _squareTab = 1;
+  static const _followingTab = 2;
+
   // 视频顺序与模拟用户一一对应。
   static const _videoAuthors = [
     ('breeze', ''),
@@ -52,18 +56,29 @@ class _DiscoverViewState extends ConsumerState<DiscoverView> {
   }
 
   /// 通过现有 Repository 重新读取社区数据。
-  Future<bool> _refresh() => perform(ref, (repository) => repository.read());
+  Future<bool> _refresh() =>
+      perform(ref, (repository) => repository.read(), loadingLabel: null);
+
+  /// 关注列表基于账号关系，游客点击时打开登录。
+  void _selectTab(int index) {
+    if (index == _followingTab && !requireLogin(ref)) return;
+    setState(() => _selection = index);
+  }
 
   // 发现筛选与推荐内容。
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(communityProvider).value!;
+    final selection = _selection == _followingTab && state.me == null
+        ? _squareTab
+        : _selection;
     final entries = state.entries
         .where(
           (item) =>
               item.kind == EntryKind.post &&
               state.canSee(item) &&
-              (_selection != 2 || state.has(Reaction.follow, item.owner)),
+              (selection != _followingTab ||
+                  state.has(Reaction.follow, item.owner)),
         )
         .toList();
     final recommendations = [
@@ -72,7 +87,7 @@ class _DiscoverViewState extends ConsumerState<DiscoverView> {
             when person.id != state.currentId && !state.isBlockedWith(id))
           (index, person.bio.isEmpty ? person.copyWith(bio: bio) : person),
     ];
-    final isFeatured = _selection == 0;
+    final isFeatured = selection == 0;
     final canPlay =
         widget.isActive && (ModalRoute.isCurrentOf(context) ?? true);
     return Stack(
@@ -103,7 +118,7 @@ class _DiscoverViewState extends ConsumerState<DiscoverView> {
                             _videoIndex.clamp(0, recommendations.length - 1),
                   ),
                   followed: followed,
-                  onLike: () => perform(
+                  onLike: () => performWithLogin(
                     ref,
                     (repo) =>
                         repo.setReaction(Reaction.follow, person.id, !followed),
@@ -116,7 +131,7 @@ class _DiscoverViewState extends ConsumerState<DiscoverView> {
           Padding(
             padding: const EdgeInsets.only(top: 52),
             child: RefreshableFeed(
-              key: ValueKey(_selection),
+              key: ValueKey(selection),
               itemCount: entries.length,
               onRefresh: _refresh,
               empty: const Empty('暂无动态'),
@@ -142,21 +157,21 @@ class _DiscoverViewState extends ConsumerState<DiscoverView> {
           top: 0,
           left: 0,
           right: 0,
-          child: _buildToolbar(context, isFeatured),
+          child: _buildToolbar(selection, isFeatured),
         ),
       ],
     );
   }
 
   /// 平铺标签及原稿通知入口，继续提供发布动态操作。
-  Widget _buildToolbar(BuildContext context, bool isFeatured) => SizedBox(
+  Widget _buildToolbar(int selection, bool isFeatured) => SizedBox(
     height: 52,
     child: Row(
       children: [
         const SizedBox(width: 16),
         for (final (index, label) in ['推荐', '广场', '关注'].indexed)
           InkWell(
-            onTap: () => setState(() => _selection = index),
+            onTap: () => _selectTab(index),
             child: Padding(
               padding: const EdgeInsets.only(right: 10, top: 5),
               child: Column(
@@ -167,19 +182,19 @@ class _DiscoverViewState extends ConsumerState<DiscoverView> {
                     style: TextStyle(
                       color: isFeatured
                           ? Colors.white.withValues(
-                              alpha: _selection == index ? 1 : .7,
+                              alpha: selection == index ? 1 : .7,
                             )
-                          : _selection == index
+                          : selection == index
                           ? ink
                           : muted,
-                      fontWeight: _selection == index
+                      fontWeight: selection == index
                           ? FontWeight.w700
                           : FontWeight.w400,
                       fontSize: 16,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  if (_selection == index)
+                  if (selection == index)
                     const DesignIcon('home_tab_indicator', size: 20, height: 5)
                   else
                     const SizedBox(height: 5),
@@ -192,11 +207,17 @@ class _DiscoverViewState extends ConsumerState<DiscoverView> {
           IconButton(
             tooltip: '通知',
             icon: const DesignIcon('discover_notification_icon', size: 24),
-            onPressed: () => openPage(context, const NotificationPage()),
+            onPressed: () => runWithLogin(
+              ref,
+              () => openPage(context, const NotificationPage()),
+            ),
           ),
         IconButton(
           tooltip: '发布动态',
-          onPressed: () => openPage(context, const EntryEditor(EntryKind.post)),
+          onPressed: () => runWithLogin(
+            ref,
+            () => openPage(context, const EntryEditor(EntryKind.post)),
+          ),
           icon: Icon(
             Icons.add_circle_outline,
             color: isFeatured ? Colors.white : forest,

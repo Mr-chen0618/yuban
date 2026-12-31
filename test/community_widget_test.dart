@@ -95,6 +95,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    expect(find.text('此刻有局'), findsOneWidget);
+    await tester.tap(find.text('我的'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('发送验证码'));
     await tester.pump();
     expect(find.text('请输入有效的手机号'), findsOneWidget);
@@ -122,7 +125,7 @@ void main() {
     await tester.tap(find.byType(Checkbox));
     await tester.pumpAndSettle();
     await persistedTap(find.text('登录'));
-    expect(find.text('此刻有局'), findsOneWidget);
+    expect(find.text('我的活动'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
 
     await tester.tap(find.text('发现'));

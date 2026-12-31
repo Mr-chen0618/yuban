@@ -201,6 +201,7 @@ class _AppTextFieldState extends State<AppTextField> {
       return TextField(
         controller: _controller,
         focusNode: _focusNode,
+        readOnly: widget.readOnly ?? false,
         maxLength: widget.maxLength,
         maxLines: widget.maxLines ?? 1,
         keyboardType: widget.keyboardType,

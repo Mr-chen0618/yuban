@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_ios_youbanliao2/app/di/community_provider.dart';
 import 'package:flutter_ios_youbanliao2/app/navigation/entity_routes.dart';
+import 'package:flutter_ios_youbanliao2/app/navigation/login_access.dart';
 import 'package:flutter_ios_youbanliao2/app/navigation/open_page.dart';
-import 'package:flutter_ios_youbanliao2/app/presentation/perform_action.dart';
 import 'package:flutter_ios_youbanliao2/app/theme/community_colors.dart';
 import 'package:flutter_ios_youbanliao2/features/activity/presentation/pages/invite_editor_page.dart';
 import 'package:flutter_ios_youbanliao2/core/logger/app_logger.dart';
@@ -46,6 +46,7 @@ class _PersonPageState extends ConsumerState<PersonPage> {
     if (!mounted) return;
     final state = ref.read(communityProvider).value;
     if (state == null ||
+        state.me == null ||
         state.currentId == id ||
         state.profile(id) == null ||
         state.isBlockedWith(id)) {
@@ -192,12 +193,13 @@ class _PersonPageState extends ConsumerState<PersonPage> {
         // 底栏仍分别走邀请、关注和消息的真实业务入口。
         scaffoldBottomNavigationBar: PersonActions(
           followed: followed,
-          onInvite: () => openPage(context, InviteEditor(id)),
-          onFollow: () => perform(
+          onInvite: () =>
+              runWithLogin(ref, () => openPage(context, InviteEditor(id))),
+          onFollow: () => performWithLogin(
             ref,
             (r) => r.setReaction(Reaction.follow, id, !followed),
           ),
-          onMessage: () => openChat(context, id),
+          onMessage: () => runWithLogin(ref, () => openChat(context, id)),
         ),
       ),
     );

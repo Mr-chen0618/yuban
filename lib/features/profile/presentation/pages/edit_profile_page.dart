@@ -186,7 +186,7 @@ class EditProfilePage extends ConsumerWidget {
     );
   }
 
-  /// 确认删除范围，成功提交后返回登录入口。
+  /// 确认删除范围，成功提交后返回游客首页。
   Future<void> _deleteAccount(
     BuildContext context,
     WidgetRef ref,

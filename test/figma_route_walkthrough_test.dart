@@ -112,6 +112,7 @@ void main() {
     const privacy = 'https://docs.qq.com/doc/DYXVFTFdLakpkbm9z';
     const agreement = 'https://docs.qq.com/doc/DYXp6TWZQQW5XVVB2';
     await start(tester, phone: null);
+    await tap(tester, '我的');
     await checkDocument('《隐私政策》', '隐私政策', privacy);
     await checkDocument('《用户协议》', '用户协议', agreement);
     expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
@@ -141,13 +142,13 @@ void main() {
 
     await tester.runAsync(() async {
       await tap(tester, '删除账号');
-      await tap(tester, '确认删除');
+      await tester.tap(find.text('确认删除').hitTestable());
       await fixture.scope
           .read(communityProvider.notifier)
           .run((repo) => repo.read());
     });
     await tester.pumpAndSettle();
-    verify('欢迎来到趣约聊');
+    verify('此刻有局');
     expect(
       fixture.scope.read(communityProvider).value!.profile(account),
       isNull,
@@ -155,11 +156,24 @@ void main() {
   });
 
   testWidgets('登录与新用户资料画板的实际入口', (tester) async {
-    await start(tester, phone: null);
+    final fixture = await start(tester, phone: null);
+    await tap(tester, '周末爬山，爱好者速来！');
+    await tap(tester, '报名');
     verify('欢迎来到趣约聊');
-    await tester.pumpWidget(const SizedBox.shrink());
-    final fixture = await start(tester, phone: '13900139000');
+    await tester.enterText(find.byType(TextField).first, '13900139000');
+    await tap(tester, '发送验证码');
+    await tester.enterText(find.byType(TextField).last, '8888');
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(find.text('登录').hitTestable());
+      await fixture.scope
+          .read(communityProvider.notifier)
+          .run((repo) => repo.read());
+    });
+    await tester.pumpAndSettle();
     verify('完善资料，让同频的搭子认识你');
+    expect(find.text('活动地点'), findsNothing);
     await tester.enterText(find.byType(TextField), '新搭子');
     await tap(tester, '请选择你的出生日期');
     verify('你的出生日期');
@@ -186,6 +200,59 @@ void main() {
     expect(saved?.me?.name, '新搭子');
     expect(saved?.me?.gender, '女');
     expect(saved?.me?.birthday, isNotEmpty);
+  });
+
+  testWidgets('游客浏览首页和发现，账号操作统一进入可返回的登录页', (tester) async {
+    final fixture = await start(tester, phone: null);
+    final initial = fixture.scope.read(communityProvider).value!;
+
+    Future<void> expectLogin(Finder action) async {
+      expect(action.hitTestable(), findsWidgets);
+      await tester.tap(action.hitTestable().first);
+      await tester.pumpAndSettle();
+      verify('欢迎来到趣约聊');
+      expect(fixture.scope.read(communityProvider).value!.me, isNull);
+      await back(tester);
+      expect(find.text('欢迎来到趣约聊'), findsNothing);
+    }
+
+    verify('周末爬山，爱好者速来！');
+    for (final label in ['消息', '我的', '发布', '报名']) {
+      await expectLogin(find.text(label));
+      verify('此刻有局');
+    }
+    await tap(tester, '周末爬山，爱好者速来！');
+    verify('活动地点');
+    for (final label in ['报名', '收藏', '私聊咨询']) {
+      await expectLogin(find.text(label));
+      verify('活动地点');
+    }
+    await expectLogin(find.byTooltip('更多'));
+    await back(tester);
+    await tap(tester, '附近搭子');
+    await expectLogin(find.text('发起邀请'));
+    await tap(tester, '晚风寄信');
+    verify('基本资料');
+    await expectLogin(find.text('发消息'));
+    await back(tester);
+
+    await tap(tester, '发现');
+    await expectLogin(find.text('喜欢'));
+    await expectLogin(find.byTooltip('发布动态'));
+    await tap(tester, '广场');
+    await expectLogin(find.text('关注'));
+    await expectLogin(find.byTooltip('通知'));
+    await tap(tester, '看完展，沿街慢慢走了一圈');
+    await expectLogin(find.byType(TextField));
+    await expectLogin(find.text('发送'));
+    await expectLogin(find.text('收藏'));
+    await expectLogin(find.textContaining('喜欢 '));
+    await back(tester);
+    verify('看完展，沿街慢慢走了一圈');
+
+    final current = fixture.scope.read(communityProvider).value!;
+    expect(current.toJson(), initial.toJson());
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('首页、附近搭子、搭子资料、更多、聊天和邀请', (tester) async {
@@ -440,7 +507,7 @@ void main() {
       await tester.pumpAndSettle();
       await tap(tester, '拉黑');
       verify('拉黑该用户？');
-      await tap(tester, '拉黑');
+      await tester.tap(find.text('拉黑').hitTestable());
       await fixture.scope
           .read(communityProvider.notifier)
           .run((repo) => repo.read());

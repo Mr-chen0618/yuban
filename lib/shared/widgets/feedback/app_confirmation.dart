@@ -8,6 +8,7 @@ Future<bool> confirmAction(
 ) async =>
     await showDialog<bool>(
       context: context,
+      barrierDismissible: false,
       builder: (context) => AlertDialog(
         title: Text(prompt),
         actions: [
