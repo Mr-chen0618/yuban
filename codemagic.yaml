@@ -26,8 +26,27 @@ workflows:
         script: xcode-project use-profiles
       - name: Build signed release IPA
         script: |
+          set -e
+          if [ -n "${RELEASE_BUILD_NUMBER_APP_ID:-}" ]; then
+            latest_build_number=$(app-store-connect get-latest-build-number \
+              --platform IOS --all-versions "$RELEASE_BUILD_NUMBER_APP_ID")
+            case "$latest_build_number" in
+              ''|*[!0-9]*)
+                echo "App Store Connect did not return an integer build number." >&2
+                exit 1
+                ;;
+            esac
+            # 迁移 Codemagic 项目前已提交 Build 18，续号至少从 19 开始。
+            build_number=$((latest_build_number + 1))
+            if [ "$build_number" -lt 19 ]; then
+              build_number=19
+            fi
+          else
+            build_number="${BUILD_NUMBER:?Missing Codemagic BUILD_NUMBER}"
+          fi
+          echo "Building iOS IPA with build number $build_number"
           flutter build ipa --release \
-            --build-number="${BUILD_NUMBER:?Missing Codemagic BUILD_NUMBER}" \
+            --build-number="$build_number" \
             --dart-define=ENABLE_UME=false \
             --export-options-plist="$HOME/export_options.plist"
     artifacts: &ios_artifacts
@@ -51,6 +70,8 @@ workflows:
       flutter: "3.44.0"
       xcode: "26.1"
       cocoapods: default
+      vars:
+        RELEASE_BUILD_NUMBER_APP_ID: "6845931699"
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.yge2026.yuban
@@ -59,5 +80,5 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
+        submit_to_testflight: false
         submit_to_app_store: false
